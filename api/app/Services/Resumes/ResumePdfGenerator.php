@@ -134,23 +134,6 @@ class ResumePdfGenerator
     }
 
     /**
-     * Add a "Download PDF" link to a rendered HTML resume. The link is hidden
-     * when the page itself is printed.
-     */
-    public function withDownloadLink(string $html, string $href): string
-    {
-        $link = '<style>.download-pdf{margin:12px 0 0;font-size:.95rem;font-weight:600}'
-            .'@media print{.download-pdf{display:none}}</style>'
-            .'<p class="download-pdf"><a href="'.e($href).'" download>Download PDF</a></p>';
-
-        $withLink = preg_replace('#</header>#i', $link.'</header>', $html, 1, $count);
-
-        return $count > 0
-            ? $withLink
-            : (preg_replace('#<body[^>]*>#i', '$0'.$link, $html, 1) ?? $html);
-    }
-
-    /**
      * Restyle an HTML resume for print: no images, black on white, serif type,
      * and only CSS 2.1 layout so Dompdf can render it faithfully.
      */

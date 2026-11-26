@@ -9,7 +9,9 @@ import {
   clearTagVote,
   deleteTag,
   detachTagFromArticle,
+  clearArticleVote,
   getFeed,
+  voteArticle,
   getSources,
   getTags,
   getTopics,
@@ -47,13 +49,12 @@ export function NewsFeed() {
   const [searchQuery, setSearchQuery] = useState("");
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const [topicId, setTopicId] = useState<number | null>(null);
-  const [selectedSourceId, setSelectedSourceId] = useState<number | null>(
-    null,
-  );
+  const [selectedSourceId, setSelectedSourceId] = useState<number | null>(null);
   const [selectedTagId, setSelectedTagId] = useState<number | null>(null);
   const [pinnedIds, setPinnedIds] = useState<number[]>([]);
   const [refreshingId, setRefreshingId] = useState<number | null>(null);
   const [refreshNotice, setRefreshNotice] = useState<string | null>(null);
+  const [sort, setSort] = useState<"for_you" | "latest">("for_you");
   const loading = requestId !== resolvedId;
 
   useEffect(() => {
@@ -74,6 +75,7 @@ export function NewsFeed() {
         selectedSourceId,
         selectedTagId,
         pinnedIds,
+        sort,
       ),
       getTags(),
       getTopics(),
@@ -98,7 +100,15 @@ export function NewsFeed() {
     };
     // pinnedIds is read at request time; changes always accompany a reload().
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [status, requestId, searchQuery, topicId, selectedSourceId, selectedTagId]);
+  }, [
+    status,
+    requestId,
+    searchQuery,
+    topicId,
+    selectedSourceId,
+    selectedTagId,
+    sort,
+  ]);
 
   function reload() {
     setRequestId((n) => n + 1);
@@ -163,6 +173,29 @@ export function NewsFeed() {
       setError(`Couldn't refresh ${name}.`);
     } finally {
       setRefreshingId(null);
+    }
+  }
+
+  async function handleVoteArticle(articleId: number, direction: 1 | -1) {
+    const previous =
+      articles.find((a) => a.id === articleId)?.viewer_vote ?? null;
+    const next = previous === direction ? null : direction;
+    setArticles((list) =>
+      list.map((a) => (a.id === articleId ? { ...a, viewer_vote: next } : a)),
+    );
+    try {
+      if (next === null) {
+        await clearArticleVote(articleId);
+      } else {
+        await voteArticle(articleId, next);
+      }
+    } catch {
+      setArticles((list) =>
+        list.map((a) =>
+          a.id === articleId ? { ...a, viewer_vote: previous } : a,
+        ),
+      );
+      setError("Couldn't save your vote.");
     }
   }
 
@@ -251,6 +284,33 @@ export function NewsFeed() {
           onClear={handleClearSearch}
           onClearRecent={handleClearRecent}
         />
+        {status === "authenticated" && (
+          <div className="mb-4 flex items-center gap-2 text-xs text-zinc-500">
+            <span>Order:</span>
+            {(
+              [
+                ["for_you", "For you"],
+                ["latest", "Latest"],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setSort(value)}
+                className={`rounded-full border px-2 py-0.5 ${
+                  sort === value
+                    ? "border-foreground font-medium text-foreground"
+                    : "border-black/10 hover:text-foreground dark:border-white/10"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+            <span>
+              Vote on articles (👍 / 👎); ranking sharpens after about 10 votes.
+            </span>
+          </div>
+        )}
         {selectedSourceId !== null && (
           <p className="mb-4 text-sm text-zinc-500">
             Showing{" "}
@@ -303,6 +363,7 @@ export function NewsFeed() {
                 onApplyTag={handleApplyTag}
                 onDetachTag={handleDetachTag}
                 onVoteTag={handleVoteTag}
+                onVoteArticle={handleVoteArticle}
               />
             ))}
           </ul>

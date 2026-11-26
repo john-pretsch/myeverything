@@ -21,6 +21,7 @@ export function ArticleCard({
   onApplyTag,
   onDetachTag,
   onVoteTag,
+  onVoteArticle,
 }: {
   article: NewsArticle;
   canTag: boolean;
@@ -29,6 +30,7 @@ export function ArticleCard({
   onApplyTag: (articleId: number, name: string) => Promise<void>;
   onDetachTag: (articleId: number, tagId: number) => void;
   onVoteTag: (tagId: number, direction: 1 | -1) => void;
+  onVoteArticle: (articleId: number, direction: 1 | -1) => void;
 }) {
   const [newTag, setNewTag] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -79,6 +81,32 @@ export function ArticleCard({
         >
           {article.title}
         </a>
+        {canTag && (
+          <div className="mt-1 flex items-center gap-1 text-sm">
+            {(
+              [
+                [1, "👍", "Interested in this"],
+                [-1, "👎", "Not interested"],
+              ] as const
+            ).map(([direction, icon, label]) => (
+              <button
+                key={direction}
+                type="button"
+                aria-label={label}
+                aria-pressed={article.viewer_vote === direction}
+                title={label}
+                onClick={() => onVoteArticle(article.id, direction)}
+                className={`rounded px-1.5 py-0.5 ${
+                  article.viewer_vote === direction
+                    ? "bg-black/10 dark:bg-white/20"
+                    : "opacity-50 hover:opacity-100"
+                }`}
+              >
+                {icon}
+              </button>
+            ))}
+          </div>
+        )}
         {article.summary && (
           <p className="mt-1 line-clamp-2 text-sm text-zinc-500">
             {article.summary}

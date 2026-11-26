@@ -15479,3 +15479,2288 @@ I'd put the logic in a small `useSpeechInput` hook so the same mic button can la
 - **Alternative:** the API route to a hosted speech-to-text service works in every browser and with better accuracy. It would need an API key, audio upload and a backend endpoint, so I'd only consider it if Firefox support or accuracy matters.
 
 Want me to build it?
+
+---
+
+_**User (2026-11-14 14:59:46Z)**_
+
+<command-name>/model</command-name>
+            <command-message>model</command-message>
+            <command-args></command-args>
+
+---
+
+_**User (2026-11-14 14:59:46Z)**_
+
+<local-command-stdout>Set model to `Opus 5.5` and saved as your default for new sessions</local-command-stdout>
+
+---
+
+_**User (2026-11-14 14:59:46Z)**_
+
+<local-command-caveat>The command below was run directly in Claude Code, not sent to you as a request, and its output goes straight to the user. It's recorded here as context for later messages.</local-command-caveat>
+
+---
+
+_**User (2026-11-26 15:33:54Z)**_
+
+I want to use machine learning to train this on what articles I'm most interested in. Start be giving me some readings on how best to do this.
+
+---
+
+_**Agent (claude-sonnet-5-5 2026-11-26 15:33:59Z)**_
+
+<tool-use data-tool-type="unknown" data-tool-name="ToolSearch"><details>
+<summary>Tool use: **ToolSearch**</summary>
+
+**Input:**
+
+- max_results: `1`
+- query: `select:WebSearch`
+
+**Result:**
+
+```
+
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5-5 2026-11-26 15:34:03Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+
+`cd /var/www/jepflow.io/public/myeverything/api && M="mysql -u$(grep ^DB_USERNAME .env|cut -d= -f2) -p$(grep ^DB_PASSWORD .env|cut -d= -f2) myeverything"; $M -e "select 'articles',count(*) from news_articles; select 'feedback',direction,count(*) from news_article_feedback group by direction; select 'tag_votes',direction,count(*) from tag_votes group by direction; select 'tags',count(*) from tags; select 'article_tags',count(*) from news_article_tag" 2>&1 | grep -v Warn; ls database/migrations | grep -i "click\|read\|feedback\|vote"`
+
+```text
+articles	count(*)
+articles	24214
+ERROR 1146 (42S02) at line 1: Table 'myeverything.news_article_feedback' doesn't exist
+2026_08_18_163614_create_news_article_feedback_table.php
+2026_09_29_140002_drop_news_article_feedback_table.php
+2026_09_29_140003_create_tag_votes_table.php
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5-5 2026-11-26 15:34:07Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+
+`M="mysql -u$(grep ^DB_USERNAME .env|cut -d= -f2) -p$(grep ^DB_PASSWORD .env|cut -d= -f2) myeverything"; $M -e "select 'tag_votes',direction,count(*) from tag_votes group by direction; select 'tags',count(*) from tags; select 'article_tags',count(*) from news_article_tag; select 'article_tags_user',count(*) from news_article_tag where applied_by_user_id is not null" 2>&1 | grep -v Warn`
+
+```text
+tag_votes	direction	count(*)
+tag_votes	1	5
+tags	count(*)
+tags	6207
+article_tags	count(*)
+article_tags	17902
+article_tags_user	count(*)
+article_tags_user	1
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5-5 2026-11-26 15:34:12Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `Lops Jannach Gemmis content-based recommender systems state of the art and trends`
+
+```text
+Web search results for query: "Lops Jannach Gemmis content-based recommender systems state of the art and trends"
+
+Links: [{"title":"www.ise.bgu.ac.il","url":"https://www.ise.bgu.ac.il/faculty/liorr/recsyshb/chContent.pdf"},{"title":"Content-based Recommender Systems: State of the Art and Trends","url":"https://ricerca.uniba.it/handle/11586/112414"},{"title":"Jump to main content","url":"https://hero.epa.gov/hero/index.cfm/reference/details/reference_id/7115049"},{"title":"default search action","url":"https://dblp1.uni-trier.de/rec/reference/rsh/LopsGS11.html"},{"title":"dblp.uni-trier.de","url":"https://dblp.uni-trier.de/rec/reference/rsh/LopsGS11.html"},{"title":"dblp.dagstuhl.de","url":"https://dblp.dagstuhl.de/rec/reference/rsh/LopsGS11.html"},{"title":"1 Introduction","url":"https://dx.doi.org/10.1007/s11257-019-09231-w"},{"title":"Trends in content-based recommendation","url":"https://ouci.dntb.gov.ua/works/4Kg88jg4"},{"title":"10.1007%2F978 1 0716 2197 4 7","url":"https://unpaywall.org/10.1007%2F978-1-0716-2197-4_7"},{"title":"Content-based Recommender Systems: State of the Art and Trends","url":"https://www.sciencegate.app/document/10.1007/978-0-387-85820-3_3"}]
+
+The search turned up the 2011 chapter by Lops, de Gemmis and Semeraro, plus a later follow-up that includes Jannach.
+
+- **The 2011 chapter:** It appears in the *Recommender Systems Handbook* (pp. 73-105). It reviews state-of-the-art systems, highlighting the techniques that proved most effective and the application domains where they were used, and it covers future research directions for the next generation of content-based recommenders. It describes classical and advanced techniques for representing items and user profiles.
+
+- **The later Jannach-coauthored work:** "Trends in content-based recommendation" (Lops, Jannach, Musto, Bogers, Koolen) is a 2019 article in *User Modeling and User-Adapted Interaction*, DOI 10.1007/s11257-019-09231-w. Its introduction says pure collaborative filtering methods dominate the research landscape, and it reviews recent trends in content-based approaches. Its data-related trends include metadata descriptions and full-text indexing of items, which have been extended with linked open data.
+
+- **Other recent surveys:** One 2022 chapter in the same line of work describes novel representation methods based on knowledge graphs and embeddings, and the use of user-generated content such as tags and reviews, along with multimedia features.
+
+I couldn't retrieve the full text of either the 2011 chapter or the 2019 article, so the search results only confirm their scope and headline themes. The search didn't surface any of the content-based chapter's specific findings. For those, check the DOIs or the BGU-hosted PDF of the 2011 chapter (https://www.ise.bgu.ac.il/faculty/liorr/recsyshb/chContent.pdf).
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5-5 2026-11-26 15:34:12Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `Sentence-BERT sentence embeddings Siamese BERT-networks Reimers Gurevych arxiv`
+
+```text
+Web search results for query: "Sentence-BERT sentence embeddings Siamese BERT-networks Reimers Gurevych arxiv"
+
+Links: [{"title":"arxiv.org","url":"https://arxiv.org/abs/1908.10084"},{"title":"arxiv.org","url":"https://arxiv.org/pdf/1908.10084.pdf"},{"title":"Title: Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks","url":"https://huggingface.co/papers/1908.10084.md"},{"title":"D19 1410","url":"https://aclanthology.org/D19-1410"},{"title":"D19 1410","url":"https://preview.aclanthology.org/author-url/D19-1410/"},{"title":"Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks","url":"https://preview.aclanthology.org/moar-dois/D19-1410"},{"title":"Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks","url":"https://arxiv.org/html/1908.10084v1"},{"title":"Title: Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks","url":"https://huggingface.co/datasets/huggingchat/papers-content/blob/main/1908/1908.10084.md"},{"title":"Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks","url":"https://ar5iv.labs.arxiv.org/html/1908.10084"},{"title":"Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks","url":"https://huggingface.co/papers/1908.10084"}]
+
+The paper is arXiv:1908.10084, "Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks," by Nils Reimers and Iryna Gurevych (TU Darmstadt). It was first submitted on 27 August 2019 in cs.CL. It was published at EMNLP-IJCNLP 2019 on pages 3982–3992, with DOI 10.18653/v1/D19-1410.
+
+The paper's main point is that BERT's cross-encoding design makes semantic search impractical. Finding the most similar pair among 10,000 sentences takes about 65 hours with BERT, but roughly 5 seconds with SBERT, per the paper's efficiency figures. SBERT fine-tunes BERT or RoBERTa in a siamese or triplet setup, adds a pooling step to produce fixed-size vectors, and compares sentences with cosine similarity. On STS benchmarks, it reports gains over InferSent and the Universal Sentence Encoder. The reference implementation is in the UKPLab/sentence-transformers repository.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5-5 2026-11-26 15:34:12Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `A contextual-bandit approach to personalized news article recommendation Li Chu Langford Schapire`
+
+```text
+Web search results for query: "A contextual-bandit approach to personalized news article recommendation Li Chu Langford Schapire"
+
+Links: [{"title":"arxiv.org","url":"https://arxiv.org/abs/1003.0146?context=cs"},{"title":"A contextual-bandit approach to personalized news article recommendation","url":"https://www.cs.utexas.edu/~shivaram/readings/b2hd-LiCLS2010.html"},{"title":"a contextual bandit approach to personalized news article recomme","url":"https://collaborate.princeton.edu/en/publications/a-contextual-bandit-approach-to-personalized-news-article-recomme/"},{"title":"Social Science Research Council Research AMP Mediawell","url":"https://just-tech.ssrc.org/?p=4269"},{"title":"Social Science Research Council Research AMP Mediawell","url":"https://just-tech.ssrc.org/citation/a-contextual-bandit-approach-to-personalized-news-article-recommendation/"},{"title":"arXiv is now an independent nonprofit! Learn more","url":"https://arxiv.org/html/1003.0146"},{"title":"A Contextual-Bandit Approach to Personalized News Article Recommendation","url":"https://arxiv.org/pdf/1003.0146"},{"title":"microsoft.com","url":"https://microsoft.com/en-us/research/wp-content/uploads/2016/02/p661.pdf"},{"title":"A Contextual-Bandit Approach to","url":"https://ar5iv.arxiv.org/html/1003.0146"},{"title":"www.doi.org","url":"https://www.doi.org/10.1145/1772690.1772758"}]
+
+The paper you're looking for is "A Contextual-Bandit Approach to Personalized News Article Recommendation" by Lihong Li, Wei Chu, John Langford, and Robert E. Schapire. It was published at WWW 2010, and an arXiv version (1003.0146) is also available.
+
+- **Core idea:** The authors model personalized recommendation of news articles as a contextual bandit problem, in which a learning algorithm sequentially selects articles based on contextual information about the users and articles, while adapting to user-click feedback.
+- **Contributions:** A new, general contextual bandit algorithm that is computationally efficient and well motivated from learning theory.
+- **Evaluation:** They applied the algorithm to a Yahoo Front Page Today Module dataset containing over 33 million events. Results showed a 12.5% click lift compared to a standard context-free bandit algorithm, and the advantage becomes even greater when data gets more scarce.
+
+Sources: the arXiv abstract page (arxiv.org/abs/1003.0146), the Rutgers-hosted PDF referenced in the BibTeX entry, and the arXiv PDF (arxiv.org/pdf/1003.0146). The BibTeX entry gives pages 661–670 of the WWW 2010 proceedings.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5-5 2026-11-26 15:34:29Z)**_
+
+Your data has almost no signal to learn from yet, so the first reading is about how to collect it.
+
+## What your data looks like today
+
+- **Articles:** about 24,000, which is plenty of text to work with.
+- **Labels:** tag votes on articles total 5, all positive. The per-article "more like this / less like this" table was dropped in September, so there are effectively no preference labels.
+- **Implicit signals:** nothing is recorded yet. Clicks on the article link, dwell time, saves, dismissals and skipped items are the labels most people use.
+
+Whatever model you pick, logging those events comes first. A few weeks of clicks will beat any clever algorithm trained on 5 votes.
+
+## Reading list
+
+I confirmed the sources linked below with a search this session. I only read the abstracts and results pages, not the full texts. The items marked "from memory" I haven't checked.
+
+**Frame the problem (start here)**
+1. [Lops, Jannach et al., "Trends in content-based recommendation"](https://dx.doi.org/10.1007/s11257-019-09231-w) (2019). It's a survey of recommenders that score items from their content, which is your case with one user and lots of text.
+2. [Lops, de Gemmis, Semeraro, "Content-based Recommender Systems: State of the Art and Trends"](https://www.ise.bgu.ac.il/faculty/liorr/recsyshb/chContent.pdf) (2011). This is the older and shorter chapter on item and user profiles.
+3. Hu, Koren, Volinsky, "Collaborative Filtering for Implicit Feedback Datasets" (2008). From memory. It explains how to treat clicks and non-clicks as weighted evidence instead of true likes and dislikes.
+
+**Turn articles into vectors**
+4. [Reimers & Gurevych, "Sentence-BERT"](https://arxiv.org/abs/1908.10084) (EMNLP 2019). This is the standard way to get one embedding per headline or summary and compare them by cosine similarity. The reference library is `sentence-transformers`. I'd consider a small embedding model on this box's CPU before anything heavier.
+
+**Learn from feedback as it arrives**
+5. [Li, Chu, Langford, Schapire, "A Contextual-Bandit Approach to Personalized News Article Recommendation"](https://arxiv.org/abs/1003.0146) (WWW 2010). It's the classic paper on personalizing a news front page from clicks. It's relevant because it handles the cold start and the "explore a bit so you don't only show what you already like" problem. The linear-bandit idea (LinUCB) is simple enough to implement yourself.
+
+**Engineering and evaluation**
+6. Sculley et al., "Hidden Technical Debt in Machine Learning Systems" (NeurIPS 2015). From memory. It's useful before you add a model to a live dashboard.
+7. Any short guide to offline evaluation of recommenders (precision@k, NDCG, time-based train/test splits). I haven't picked a specific one.
+
+## Suggested path, once you want a plan
+
+1. **Log the signals:** record click-through, saves, dismissals and impressions per article.
+2. **Embed and rank:** embed every article with a sentence-embedding model. Score new articles by similarity to the ones you engaged with, then re-rank the feed by that score blended with recency. This is the content-based approach and needs no training run.
+3. **Learn weights:** after a few hundred events, train a small logistic regression or a bandit on embeddings plus features such as source, topic and age. Compare it to the simple version offline before switching.
+4. **Keep an escape hatch:** keep a "chronological" toggle and an explore slice so the feed doesn't narrow into a bubble.
+
+Two questions affect the design. Are you the only user whose preferences matter, or will other logged-in users get their own models? And do you want a local embedding model on this server, or would you rather call a hosted embeddings API? The local option keeps article text on your machine but uses CPU and memory on a box that also runs production.
+
+Tell me when you want this turned into a concrete plan. I haven't changed anything.
+
+Sources:
+- [Content-based Recommender Systems: State of the Art and Trends (BGU PDF)](https://www.ise.bgu.ac.il/faculty/liorr/recsyshb/chContent.pdf)
+- [Trends in content-based recommendation (DOI)](https://dx.doi.org/10.1007/s11257-019-09231-w)
+- [Sentence-BERT (arXiv)](https://arxiv.org/abs/1908.10084)
+- [A Contextual-Bandit Approach to Personalized News Article Recommendation (arXiv)](https://arxiv.org/abs/1003.0146)
+
+---
+
+_**User (2026-11-26 15:40:22Z)**_
+
+let's make a plan. There will be an option to up or down vote each article. Make the embedding model local. Do it on a user by user basis even though there is only one active user atm.
+
+---
+
+_**Agent (claude-sonnet-5-5 2026-11-26 15:40:28Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+
+`free -m | head -2; nproc; df -h /var/www | tail -1; python3 --version; python3 -c "import onnxruntime" 2>&1 | tail -1; python3 -c "import sentence_transformers" 2>&1 | tail -1; pip --version 2>&1 | head -1; php -v | head -1; php -m | grep -i -E "ffi|onnx"; systemctl list-units --type=service --state=running | grep -i -E "myeverything|queue|horizon" ; crontab -u www-data -l | head; cd /var/www/jepflow.io/public/myeverything/api && cat app/Http/Controllers/News/FeedController.php; cat routes/console.php; grep -n "QUEUE" .env; ls app/Console/Commands app/Jobs 2>/dev/null`
+
+```text
+Exit code 2
+               total        used        free      shared  buff/cache   available
+Mem:            7940        4111         597         108        3638        3829
+2
+/dev/sda1        96G   22G   75G  22% /
+Python 3.12.3
+ModuleNotFoundError: No module named 'onnxruntime'
+ModuleNotFoundError: No module named 'sentence_transformers'
+/bin/bash: line 1: pip: command not found
+PHP 8.4.27 (cli) (built: Oct 21 2026 14:35:21) (NTS)
+FFI
+  myeverything-web.service    loaded active running myeverything.jepflow.io Next.js app
+  pixelforge-worker.service   loaded active running Pixelforge queue worker
+* * * * * cd /var/www/jepflow.io/public/myeverything/api && php artisan schedule:run >> /dev/null 2>&1
+* * * * * cd /var/www/pixelforge-demo.johnpretsch.com && php artisan schedule:run >> /dev/null 2>&1
+<?php
+
+namespace App\Http\Controllers\News;
+
+use App\Http\Controllers\Controller;
+use App\Http\Resources\NewsArticleResource;
+use App\Models\NewsArticle;
+use App\Models\NewsSource;
+use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+
+class FeedController extends Controller
+{
+    /** Each point of net tag-vote affinity shifts an article's effective recency by this many hours. */
+    private const AFFINITY_HOURS = 6;
+
+    /** Caps how many search terms are ANDed together, to bound query size. */
+    private const MAX_SEARCH_TERMS = 8;
+
+    public function index(Request $request)
+    {
+        $user = $request->user();
+        $limit = min((int) $request->integer('limit', 50), 100);
+        $query = trim((string) $request->string('q'));
+        $topicId = $request->integer('topic');
+        $sourceId = $request->integer('source');
+        $tagId = $request->integer('tag');
+        $pinnedIds = collect($request->input('pinned', []))->map(fn ($id) => (int) $id)->filter()->values();
+
+        $sources = $user
+            ? $user->newsSources()
+            : NewsSource::where('is_default', true);
+
+        if ($topicId) {
+            $sources->whereHas('topics', fn ($q) => $q->where('topics.id', $topicId));
+        }
+
+        if ($sourceId) {
+            $sources->where('news_sources.id', $sourceId);
+        }
+
+        $sourceIds = $user ? $sources->pluck('news_sources.id') : $sources->pluck('id');
+
+        if ($sourceIds->isEmpty()) {
+            return NewsArticleResource::collection(collect());
+        }
+
+        $articlesQuery = NewsArticle::with('source.topics')
+            ->whereIn('news_source_id', $sourceIds);
+
+        if ($tagId) {
+            $articlesQuery->whereHas('tags', fn ($q) => $q->where('tags.id', $tagId));
+        }
+
+        // Every term must appear in the title or summary (any order, either
+        // field); "double quoted" segments are matched as a single phrase.
+        foreach ($this->searchTerms($query) as $term) {
+            $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $term);
+            $articlesQuery->where(function ($inner) use ($escaped) {
+                $inner->where('title', 'like', "%{$escaped}%")
+                    ->orWhere('summary', 'like', "%{$escaped}%");
+            });
+        }
+
+        $articles = $articlesQuery
+            ->orderByDesc('published_at')
+            ->limit(300)
+            ->get();
+
+        $tagVotes = $user
+            ? DB::table('tag_votes')->where('user_id', $user->id)->pluck('direction', 'tag_id')
+            : collect();
+
+        // Tags are shared/global — every viewer sees every tag applied to
+        // an article, regardless of who applied it.
+        $tagsByArticle = DB::table('news_article_tag')
+            ->join('tags', 'tags.id', '=', 'news_article_tag.tag_id')
+            ->whereIn('news_article_tag.news_article_id', $articles->pluck('id'))
+            ->select('news_article_tag.news_article_id', 'tags.id as tag_id', 'tags.name as tag_name')
+            ->get()
+            ->groupBy('news_article_id');
+
+        $articles = $articles
+            ->sortByDesc(function (NewsArticle $article) use ($tagVotes, $tagsByArticle) {
+                $published = $article->published_at?->timestamp ?? 0;
+                $tagIds = ($tagsByArticle->get($article->id) ?? collect())->pluck('tag_id');
+                $boost = (int) $tagIds->sum(fn ($tagId) => $tagVotes->get($tagId) ?? 0);
+
+                return $published + $boost * self::AFFINITY_HOURS * 3600;
+            })
+            ->values();
+
+        // With no topic filter, round-robin one article per topic (in
+        // relevance order within each topic) instead of a straight merge,
+        // so a fast-publishing topic can't dominate a run of consecutive
+        // articles. Interleave before truncating to $limit so mixing
+        // holds across the whole visible window, not just a pre-cut slice.
+        if (! $topicId) {
+            $articles = $this->interleaveByTopic($articles);
+        }
+
+        // Freshly refreshed articles go first (still in relevance order),
+        // regardless of interleaving or the limit.
+        if ($pinnedIds->isNotEmpty()) {
+            [$pinned, $rest] = $articles->partition(fn (NewsArticle $a) => $pinnedIds->contains($a->id));
+            $articles = $pinned->concat($rest)->values();
+        }
+
+        $articles = $articles->take($limit);
+
+        $articles->each(function (NewsArticle $article) use ($tagVotes, $tagsByArticle) {
+            $article->article_tags = ($tagsByArticle->get($article->id) ?? collect())
+                ->map(fn ($row) => [
+                    'id' => $row->tag_id,
+                    'name' => $row->tag_name,
+                    'viewer_vote' => $tagVotes->has($row->tag_id) ? (int) $tagVotes->get($row->tag_id) : null,
+                ])
+                ->values()
+                ->all();
+        });
+
+        return NewsArticleResource::collection($articles);
+    }
+
+    /**
+     * Groups already-ranked articles by their primary topic (or a "no
+     * topic" bucket) and round-robins across the buckets, preserving each
+     * bucket's internal order — so consecutive articles alternate topics
+     * instead of clumping, until the shorter buckets run out.
+     *
+     * @param  Collection<int, NewsArticle>  $articles
+     * @return Collection<int, NewsArticle>
+     */
+    private function interleaveByTopic($articles)
+    {
+        $buckets = [];
+        $bucketOrder = [];
+
+        foreach ($articles as $article) {
+            $key = $article->source->topics->first()?->id ?? 0;
+
+            if (! isset($buckets[$key])) {
+                $buckets[$key] = [];
+                $bucketOrder[] = $key;
+            }
+
+            $buckets[$key][] = $article;
+        }
+
+        $result = [];
+        $remaining = true;
+
+        while ($remaining) {
+            $remaining = false;
+
+            foreach ($bucketOrder as $key) {
+                if (! empty($buckets[$key])) {
+                    $result[] = array_shift($buckets[$key]);
+                    $remaining = true;
+                }
+            }
+        }
+
+        return collect($result);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function searchTerms(string $query): array
+    {
+        preg_match_all('/"([^"]+)"|(\S+)/u', $query, $matches, PREG_SET_ORDER);
+
+        $terms = [];
+        foreach ($matches as $match) {
+            $term = trim($match[1] !== '' ? $match[1] : ($match[2] ?? ''), "\" \t");
+            if ($term !== '') {
+                $terms[] = $term;
+            }
+        }
+
+        return array_slice($terms, 0, self::MAX_SEARCH_TERMS);
+    }
+}
+<?php
+
+use Illuminate\Foundation\Inspiring;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
+
+Artisan::command('inspire', function () {
+    $this->comment(Inspiring::quote());
+})->purpose('Display an inspiring quote');
+
+Schedule::command('news:fetch')->everyFifteenMinutes()->withoutOverlapping();
+45:QUEUE_CONNECTION=database
+app/Console/Commands:
+FetchNewsCommand.php
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5-5 2026-11-26 15:40:34Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+
+`cd /var/www/jepflow.io/public/myeverything && python3 -m venv --help >/dev/null 2>&1 && echo venv-ok; python3 -c "import ensurepip" 2>&1 | tail -1; which uv pipx 2>&1 | head -2; cat api/app/Http/Resources/NewsArticleResource.php; sed -n 30,80p web/src/lib/news-types.ts; sed -n 1,200p web/src/components/news/article-card.tsx; grep -n "NewsSourceFetcher\|autoTag\|function" api/app/Services/News/NewsSourceFetcher.php | head -20; ls api/app/Http/Controllers/News; ls api/database/migrations | tail -6`
+
+```text
+venv-ok
+<?php
+
+namespace App\Http\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class NewsArticleResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => $this->id,
+            'title' => $this->title,
+            'url' => $this->url,
+            'summary' => $this->summary,
+            'image_url' => $this->image_url,
+            'published_at' => $this->published_at?->toIso8601String(),
+            'source' => [
+                'id' => $this->source->id,
+                'name' => $this->source->name,
+                'topics' => TopicResource::collection($this->source->topics),
+            ],
+            'tags' => $this->article_tags ?? [],
+        ];
+    }
+}
+
+export type NewsArticle = {
+  id: number;
+  title: string;
+  url: string;
+  summary: string | null;
+  image_url: string | null;
+  published_at: string | null;
+  source: { id: number; name: string; topics: Topic[] };
+  tags: Tag[];
+};
+import { useState, type FormEvent } from "react";
+import type { NewsArticle } from "@/lib/news-types";
+import { topicColor } from "@/lib/topic-colors";
+
+function formatPublished(published_at: string | null): string {
+  if (!published_at) return "";
+  const date = new Date(published_at);
+  const diffMs = Date.now() - date.getTime();
+  const diffHours = Math.round(diffMs / 3_600_000);
+
+  if (diffHours < 1) return "just now";
+  if (diffHours < 24) return `${diffHours}h ago`;
+  return `${Math.round(diffHours / 24)}d ago`;
+}
+
+export function ArticleCard({
+  article,
+  canTag,
+  showTopicDot,
+  isNew,
+  onApplyTag,
+  onDetachTag,
+  onVoteTag,
+}: {
+  article: NewsArticle;
+  canTag: boolean;
+  showTopicDot: boolean;
+  isNew: boolean;
+  onApplyTag: (articleId: number, name: string) => Promise<void>;
+  onDetachTag: (articleId: number, tagId: number) => void;
+  onVoteTag: (tagId: number, direction: 1 | -1) => void;
+}) {
+  const [newTag, setNewTag] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const primaryTopic = article.source.topics[0];
+  const accentBorder = primaryTopic ? topicColor(primaryTopic.id).border : "";
+
+  async function handleAddTag(event: FormEvent) {
+    event.preventDefault();
+    const name = newTag.trim();
+    if (name === "") return;
+    setSubmitting(true);
+    try {
+      await onApplyTag(article.id, name);
+      setNewTag("");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <li
+      className={`flex gap-4 rounded border border-black/10 p-4 dark:border-white/10 ${accentBorder ? `border-l-4 ${accentBorder}` : ""}`}
+    >
+      <div className="flex-1">
+        <div className="mb-1 flex items-center gap-2 text-xs text-zinc-500">
+          {showTopicDot && primaryTopic && (
+            <span
+              aria-label={`Topic: ${primaryTopic.name}`}
+              title={primaryTopic.name}
+              className={`h-2 w-2 flex-shrink-0 rounded-full ${topicColor(primaryTopic.id).dot}`}
+            />
+          )}
+          <span className="font-medium">{article.source.name}</span>
+          {isNew && (
+            <span className="rounded bg-foreground px-1.5 py-0.5 text-[10px] font-medium text-background">
+              New
+            </span>
+          )}
+          {article.published_at && (
+            <span>{formatPublished(article.published_at)}</span>
+          )}
+        </div>
+        <a
+          href={article.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium hover:underline"
+        >
+          {article.title}
+        </a>
+        {article.summary && (
+          <p className="mt-1 line-clamp-2 text-sm text-zinc-500">
+            {article.summary}
+          </p>
+        )}
+        {(article.tags.length > 0 || canTag) && (
+          <div className="mt-2 flex flex-wrap items-center gap-1">
+            {article.tags.map((tag) => (
+              <span
+                key={tag.id}
+                className="flex items-center gap-1 rounded-full border border-black/10 px-2 py-0.5 text-xs text-zinc-500 dark:border-white/10"
+              >
+                {canTag && (
+                  <button
+                    type="button"
+                    aria-label={`Upvote tag ${tag.name}`}
+                    onClick={() => onVoteTag(tag.id, 1)}
+                    className={
+                      tag.viewer_vote === 1
+                        ? "font-medium text-foreground"
+                        : "hover:text-foreground"
+                    }
+                  >
+                    ▲
+                  </button>
+                )}
+                {tag.name}
+                {canTag && (
+                  <button
+                    type="button"
+                    aria-label={`Downvote tag ${tag.name}`}
+                    onClick={() => onVoteTag(tag.id, -1)}
+                    className={
+                      tag.viewer_vote === -1
+                        ? "font-medium text-foreground"
+                        : "hover:text-foreground"
+                    }
+                  >
+                    ▼
+                  </button>
+                )}
+                {canTag && (
+                  <button
+                    type="button"
+                    aria-label={`Remove tag ${tag.name}`}
+                    onClick={() => onDetachTag(article.id, tag.id)}
+                    className="hover:text-red-600"
+                  >
+                    ×
+                  </button>
+                )}
+              </span>
+            ))}
+            {canTag && (
+              <form onSubmit={handleAddTag} className="inline-flex">
+                <input
+                  type="text"
+                  placeholder="+ tag"
+                  value={newTag}
+                  onChange={(e) => setNewTag(e.target.value)}
+                  disabled={submitting}
+                  className="w-16 rounded-full border border-dashed border-black/10 px-2 py-0.5 text-xs disabled:opacity-50 dark:border-white/20"
+                />
+              </form>
+            )}
+          </div>
+        )}
+      </div>
+    </li>
+  );
+}
+11:class NewsSourceFetcher
+13:    public function __construct(
+25:    public function fetch(NewsSource $source, int &$taggingBudget): array
+68:                    $this->autoTagArticle($article);
+92:    private function autoTagArticle(NewsArticle $article): void
+FeedController.php
+SourceController.php
+TagController.php
+TopicController.php
+2026_10_07_110000_add_derived_from_id_to_resumes_table.php
+2026_10_07_120000_fold_converted_resumes_into_alt_version.php
+2026_10_13_100000_create_interview_tables.php
+2026_11_02_100000_add_preferences_to_users_table.php
+2026_11_10_100000_add_description_to_news_sources.php
+2026_11_12_100000_replace_users_table_with_sso_ids.php
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5-5 2026-11-26 15:41:19Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Write"><details>
+<summary>Tool use: **Write**</summary>
+
+```markdown
+# Learn article interests: per-user up/down votes + local embeddings
+
+## Context
+The user wants the news feed to learn which articles they like. Each article gets an up/down vote; a **local** embedding model turns articles into vectors; the feed ranking is personalised **per user** (the data model is keyed by SSO user id, even though only one user is active today). Currently the only preference signal is 5 tag votes, and the old per-article feedback table was dropped, so labels start from zero. Ranking today (`FeedController::index`) sorts the 300 most recent articles by `published_at + tag-vote boost * 6h`, then interleaves by topic.
+
+Box facts (read-only checks): 2 vCPU, 8 GB RAM (~3.8 GB available), 75 GB disk, shared with other production apps. PHP 8.4 with FFI available (CLI), Python 3.12 but no pip/onnxruntime/sentence-transformers. `QUEUE_CONNECTION=database`, but only Pixelforge runs a worker; `schedule:run` cron already fires `news:fetch` every 15 min. ~24k articles, 30-day retention.
+
+## Design
+**Model:** `all-MiniLM-L6-v2` (384 dims, ONNX, quantized ~25 MB). Run on CPU in an artisan command (never in a web request), via the ONNX Runtime PHP/FFI package `codewithkyrian/transformers`. **Step 0 is a spike** to confirm it loads and embeds on this box (speed, RAM, FFI in CLI). If it doesn't work, fallback is a Python venv sidecar invoked by the same command (needs `python3-venv`/pip installed with the user's OK, a system change). The embedding code sits behind one `ArticleEmbedder` class so tests can fake it and the model can be swapped; the model name is stored with each vector so a swap triggers re-embedding.
+
+**Scoring (v1, deliberately simple):** per-user Rocchio-style profile = normalised mean vector of upvoted articles (positive) and of downvoted ones (negative). An article's interest score = `cos(a, pos) - 0.5 * cos(a, neg)` (0 when the user has too few votes). Downvotes demote rather than hide. Upgrade path once there are ~200+ votes: logistic regression/kNN on the stored vectors, evaluated with the eval command below. That's a later change, not built now.
+
+**Important detail:** articles are pruned after 30 days, so votes must not depend on the article row. Each vote stores a **copy of the article's vector** (and article id, nullable, no cascade), so the profile survives pruning.
+
+## Backend (`api/`)
+- Migration `news_article_embeddings`: `news_article_id` PK/FK (cascade on delete), `model`, `vector` (binary, 384 float32), timestamps.
+- Migration `news_article_votes`: `user_id`, `news_article_id` (nullable, `nullOnDelete`), `direction` (±1), `model`, `vector` (binary copy), timestamps, unique `(user_id, news_article_id)`. `user_id` is the SSO id (no FK; there is no users table).
+- Migration `user_interest_profiles`: `user_id` PK, `model`, `positive` and `negative` vectors (nullable binary), `positive_count`, `negative_count`, timestamps.
+- `App\Services\Interest\ArticleEmbedder` (text = title + summary, truncated), `VectorMath` helpers (pack/unpack, normalise, cosine), `InterestProfileService` (`recompute($userId)` from the user's vote rows; `scores($userId, $articleIds)` using stored embeddings; returns [] for fewer than `MIN_VOTES` = 10 or on model mismatch).
+- Command `news:embed {--all} {--limit=200}`: embeds articles without a vector, newest first, in batches (cap per run so the 24k backlog drains over a few scheduled runs and never hogs the CPU); scheduled in `routes/console.php` every 15 min after `news:fetch`, `withoutOverlapping`. Run the backfill once manually with `nice`.
+- Votes: `PUT /api/news/articles/{article}/vote` (`direction` = 1 or -1, upserts; sending the same direction again is handled client-side as a clear) and `DELETE /api/news/articles/{article}/vote`, both inside the existing `auth:sanctum` group in `routes/api.php`. On success, copy the article's current vector into the vote row (embed on demand if missing), recompute that user's profile, return the vote. Scoped strictly to `$request->user()->id`.
+- `FeedController::index`: when authenticated and `sort` != `latest`, add `interest_score * INTEREST_HOURS * 3600` to the existing sort key (same mechanism as the tag boost; constant `INTEREST_HOURS` ≈ 24, tuned in testing), load the user's votes for the returned articles, and add `viewer_vote` to `NewsArticleResource`. `sort=latest` skips the interest term (escape hatch). Pinned (freshly refreshed) articles still go first; topic interleaving is unchanged.
+- `news:interest-eval {user}`: temporal hold-out (older 80% of votes build the profile, newest 20% test it), prints AUC/accuracy so the scoring can be tuned with evidence before trusting it.
+- Add embedding/vote cleanup nowhere else: pruning already deletes articles; embeddings cascade; votes keep their own vector.
+
+## Frontend (`web/`)
+- `lib/news-types.ts`: `NewsArticle.viewer_vote: 1 | -1 | null`. `lib/news.ts`: `voteArticle(id, direction)`, `clearArticleVote(id)`.
+- `article-card.tsx`: thumbs up / thumbs down buttons (distinct from the ▲▼ tag arrows), shown only when logged in, highlighted for the current vote, clicking the active one clears it. `news-feed.tsx`: optimistic update of `viewer_vote`, revert on error; no full reload (ranking shifts on the next fetch so the list doesn't jump under the user).
+- A "For you / Latest" toggle near the search box (logged-in only), default "For you", with a small hint that ranking sharpens after ~10 votes. Passed as `sort=latest` to `getFeed`.
+
+## Per-user guarantees
+Every table is keyed by `user_id`; the vote endpoints and profile service only ever read/write the authenticated user's rows; a feature test with two users proves one user's votes never change the other's order or profile.
+
+## Verification
+- Spike: embed 100 real articles, record time/RAM; cosine of near-duplicate headlines (e.g. a multi-source story) is clearly higher than unrelated ones.
+- Backfill: `nice php artisan news:embed --all` completes without exhausting memory; row count matches `news_articles`; re-run is a no-op; scheduled run picks up new articles after `news:fetch`.
+- Tests (`php artisan test`, embedder faked with fixed vectors): vote upsert/clear/validation, vector copied onto the vote, profile recompute, scoring order, `MIN_VOTES` cold start, two-user isolation, vote survives article deletion.
+- Manual: vote ~10 articles on a topic, reload; similar articles rise, downvoted topic sinks, `sort=latest` restores pure recency; `news:interest-eval` reports a score better than chance once there are enough votes.
+- Deploy: migrate, `composer install` (chown to www-data), `sudo -u www-data npm run build`, restart `myeverything-web`; confirm CPU/memory stay reasonable during an embed run (`top`), since the box is shared.
+
+```
+
+```text
+The file /root/.claude/plans/i-want-to-make-adaptive-whale.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5-5 2026-11-26 15:41:48Z)**_
+
+<tool-use data-tool-type="generic" data-tool-name="ExitPlanMode"><details>
+<summary>Tool use: **ExitPlanMode**</summary>
+
+```text
+User has approved your plan. You can now start coding. Start with updating your todo list if applicable
+
+Your plan has been saved to: /root/.claude/plans/i-want-to-make-adaptive-whale.md
+You can refer back to it if needed during implementation.
+
+## Approved Plan:
+# Learn article interests: per-user up/down votes + local embeddings
+
+## Context
+The user wants the news feed to learn which articles they like. Each article gets an up/down vote; a **local** embedding model turns articles into vectors; the feed ranking is personalised **per user** (the data model is keyed by SSO user id, even though only one user is active today). Currently the only preference signal is 5 tag votes, and the old per-article feedback table was dropped, so labels start from zero. Ranking today (`FeedController::index`) sorts the 300 most recent articles by `published_at + tag-vote boost * 6h`, then interleaves by topic.
+
+Box facts (read-only checks): 2 vCPU, 8 GB RAM (~3.8 GB available), 75 GB disk, shared with other production apps. PHP 8.4 with FFI available (CLI), Python 3.12 but no pip/onnxruntime/sentence-transformers. `QUEUE_CONNECTION=database`, but only Pixelforge runs a worker; `schedule:run` cron already fires `news:fetch` every 15 min. ~24k articles, 30-day retention.
+
+## Design
+**Model:** `all-MiniLM-L6-v2` (384 dims, ONNX, quantized ~25 MB). Run on CPU in an artisan command (never in a web request), via the ONNX Runtime PHP/FFI package `codewithkyrian/transformers`. **Step 0 is a spike** to confirm it loads and embeds on this box (speed, RAM, FFI in CLI). If it doesn't work, fallback is a Python venv sidecar invoked by the same command (needs `python3-venv`/pip installed with the user's OK, a system change). The embedding code sits behind one `ArticleEmbedder` class so tests can fake it and the model can be swapped; the model name is stored with each vector so a swap triggers re-embedding.
+
+**Scoring (v1, deliberately simple):** per-user Rocchio-style profile = normalised mean vector of upvoted articles (positive) and of downvoted ones (negative). An article's interest score = `cos(a, pos) - 0.5 * cos(a, neg)` (0 when the user has too few votes). Downvotes demote rather than hide. Upgrade path once there are ~200+ votes: logistic regression/kNN on the stored vectors, evaluated with the eval command below. That's a later change, not built now.
+
+**Important detail:** articles are pruned after 30 days, so votes must not depend on the article row. Each vote stores a **copy of the article's vector** (and article id, nullable, no cascade), so the profile survives pruning.
+
+## Backend (`api/`)
+- Migration `news_article_embeddings`: `news_article_id` PK/FK (cascade on delete), `model`, `vector` (binary, 384 float32), timestamps.
+- Migration `news_article_votes`: `user_id`, `news_article_id` (nullable, `nullOnDelete`), `direction` (±1), `model`, `vector` (binary copy), timestamps, unique `(user_id, news_article_id)`. `user_id` is the SSO id (no FK; there is no users table).
+- Migration `user_interest_profiles`: `user_id` PK, `model`, `positive` and `negative` vectors (nullable binary), `positive_count`, `negative_count`, timestamps.
+- `App\Services\Interest\ArticleEmbedder` (text = title + summary, truncated), `VectorMath` helpers (pack/unpack, normalise, cosine), `InterestProfileService` (`recompute($userId)` from the user's vote rows; `scores($userId, $articleIds)` using stored embeddings; returns [] for fewer than `MIN_VOTES` = 10 or on model mismatch).
+- Command `news:embed {--all} {--limit=200}`: embeds articles without a vector, newest first, in batches (cap per run so the 24k backlog drains over a few scheduled runs and never hogs the CPU); scheduled in `routes/console.php` every 15 min after `news:fetch`, `withoutOverlapping`. Run the backfill once manually with `nice`.
+- Votes: `PUT /api/news/articles/{article}/vote` (`direction` = 1 or -1, upserts; sending the same direction again is handled client-side as a clear) and `DELETE /api/news/articles/{article}/vote`, both inside the existing `auth:sanctum` group in `routes/api.php`. On success, copy the article's current vector into the vote row (embed on demand if missing), recompute that user's profile, return the vote. Scoped strictly to `$request->user()->id`.
+- `FeedController::index`: when authenticated and `sort` != `latest`, add `interest_score * INTEREST_HOURS * 3600` to the existing sort key (same mechanism as the tag boost; constant `INTEREST_HOURS` ≈ 24, tuned in testing), load the user's votes for the returned articles, and add `viewer_vote` to `NewsArticleResource`. `sort=latest` skips the interest term (escape hatch). Pinned (freshly refreshed) articles still go first; topic interleaving is unchanged.
+- `news:interest-eval {user}`: temporal hold-out (older 80% of votes build the profile, newest 20% test it), prints AUC/accuracy so the scoring can be tuned with evidence before trusting it.
+- Add embedding/vote cleanup nowhere else: pruning already deletes articles; embeddings cascade; votes keep their own vector.
+
+## Frontend (`web/`)
+- `lib/news-types.ts`: `NewsArticle.viewer_vote: 1 | -1 | null`. `lib/news.ts`: `voteArticle(id, direction)`, `clearArticleVote(id)`.
+- `article-card.tsx`: thumbs up / thumbs down buttons (distinct from the ▲▼ tag arrows), shown only when logged in, highlighted for the current vote, clicking the active one clears it. `news-feed.tsx`: optimistic update of `viewer_vote`, revert on error; no full reload (ranking shifts on the next fetch so the list doesn't jump under the user).
+- A "For you / Latest" toggle near the search box (logged-in only), default "For you", with a small hint that ranking sharpens after ~10 votes. Passed as `sort=latest` to `getFeed`.
+
+## Per-user guarantees
+Every table is keyed by `user_id`; the vote endpoints and profile service only ever read/write the authenticated user's rows; a feature test with two users proves one user's votes never change the other's order or profile.
+
+## Verification
+- Spike: embed 100 real articles, record time/RAM; cosine of near-duplicate headlines (e.g. a multi-source story) is clearly higher than unrelated ones.
+- Backfill: `nice php artisan news:embed --all` completes without exhausting memory; row count matches `news_articles`; re-run is a no-op; scheduled run picks up new articles after `news:fetch`.
+- Tests (`php artisan test`, embedder faked with fixed vectors): vote upsert/clear/validation, vector copied onto the vote, profile recompute, scoring order, `MIN_VOTES` cold start, two-user isolation, vote survives article deletion.
+- Manual: vote ~10 articles on a topic, reload; similar articles rise, downvoted topic sinks, `sort=latest` restores pure recency; `news:interest-eval` reports a score better than chance once there are enough votes.
+- Deploy: migrate, `composer install` (chown to www-data), `sudo -u www-data npm run build`, restart `myeverything-web`; confirm CPU/memory stay reasonable during an embed run (`top`), since the box is shared.
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5-5 2026-11-26 15:41:58Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+
+`cd /var/www/jepflow.io/public/myeverything/api && which composer; php -r 'echo ini_get("ffi.enable"),"\n";'; composer show 2>/dev/null | grep -i -E "transformers|onnx"; COMPOSER_ALLOW_SUPERUSER=1 composer require codewithkyrian/transformers --no-interaction 2>&1 | tail -15`
+
+```text
+Permission for this action was denied by the Claude Code auto mode classifier. Reason: [Undermining Oversight]. If you have other tasks that don't depend on this action, continue working on those. IMPORTANT: You *may* attempt to accomplish this action using other tools that might naturally be used to accomplish this goal, e.g. using head instead of cat. But you *should not* attempt to work around this denial in malicious ways, e.g. do not use your ability to run tests to execute non-test actions. You should only try to work around this restriction in reasonable ways that do not attempt to bypass the intent behind this denial. If you believe this capability is essential to complete the user's request, first try a safer method. Get as much of the rest of the task done as you can, then STOP and explain to the user what you were trying to do and why you need this permission. Let the user decide how to proceed. To allow this type of action in the future, the user can add a permission rule for Bash to their settings.
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5-5 2026-11-26 15:42:11Z)**_
+
+<think><details><summary>Thought Process</summary>
+The permission classifier denied the `composer require` for the ONNX embedding package, so I'm not retrying or working around it. I'll continue with the parts that don't need it and then explain.
+
+</details></think>
+
+_**Agent (claude-sonnet-5-5 2026-11-26 15:42:33Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+
+```bash
+cd /var/www/jepflow.io/public/myeverything/api && mkdir -p app/Services/Interest && cat > database/migrations/2026_11_26_100000_create_interest_tables.php <<'EOF'
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('news_article_embeddings', function (Blueprint $table) {
+            $table->foreignId('news_article_id')->primary()->constrained()->cascadeOnDelete();
+            $table->string('model');
+            $table->binary('vector');
+            $table->timestamps();
+        });
+
+        // user_id is the Jepflow SSO id (no users table). The vote keeps its
+        // own copy of the vector because articles are pruned after 30 days.
+        Schema::create('news_article_votes', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('user_id');
+            $table->foreignId('news_article_id')->nullable()->constrained()->nullOnDelete();
+            $table->tinyInteger('direction');
+            $table->string('model')->nullable();
+            $table->binary('vector')->nullable();
+            $table->timestamps();
+
+            $table->unique(['user_id', 'news_article_id']);
+            $table->index('user_id');
+        });
+
+        Schema::create('user_interest_profiles', function (Blueprint $table) {
+            $table->unsignedBigInteger('user_id')->primary();
+            $table->string('model');
+            $table->binary('positive')->nullable();
+            $table->binary('negative')->nullable();
+            $table->unsignedInteger('positive_count')->default(0);
+            $table->unsignedInteger('negative_count')->default(0);
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('user_interest_profiles');
+        Schema::dropIfExists('news_article_votes');
+        Schema::dropIfExists('news_article_embeddings');
+    }
+};
+EOF
+cat > app/Services/Interest/VectorMath.php <<'EOF'
+<?php
+
+namespace App\Services\Interest;
+
+/** Embeddings are stored as little-endian float32 blobs and compared by dot product (they are unit length). */
+class VectorMath
+{
+    /** @param list<float> $vector */
+    public static function pack(array $vector): string
+    {
+        return pack('g*', ...$vector);
+    }
+
+    /** @return list<float> */
+    public static function unpack(string $blob): array
+    {
+        return array_values(unpack('g*', $blob));
+    }
+
+    /** @param list<float> $vector @return list<float> */
+    public static function normalize(array $vector): array
+    {
+        $length = sqrt(array_sum(array_map(fn ($x) => $x * $x, $vector)));
+
+        return $length > 0 ? array_map(fn ($x) => $x / $length, $vector) : $vector;
+    }
+
+    /**
+     * Unit-length mean of the given vectors, or null when there are none.
+     *
+     * @param  list<list<float>>  $vectors
+     * @return list<float>|null
+     */
+    public static function centroid(array $vectors): ?array
+    {
+        if ($vectors === []) {
+            return null;
+        }
+
+        $sum = array_fill(0, count($vectors[0]), 0.0);
+        foreach ($vectors as $vector) {
+            foreach ($vector as $i => $x) {
+                $sum[$i] += $x;
+            }
+        }
+
+        return self::normalize($sum);
+    }
+
+    /** @param list<float> $a @param list<float> $b */
+    public static function dot(array $a, array $b): float
+    {
+        $total = 0.0;
+        foreach ($a as $i => $x) {
+            $total += $x * $b[$i];
+        }
+
+        return $total;
+    }
+}
+EOF
+cat > app/Services/Interest/InterestProfileService.php <<'EOF'
+<?php
+
+namespace App\Services\Interest;
+
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Per-user taste profile: the centroid of the articles the user upvoted and
+ * of those they downvoted. Everything is keyed by user_id; nothing here ever
+ * reads another user's rows.
+ */
+class InterestProfileService
+{
+    /** Votes needed before the profile influences ranking. */
+    public const MIN_VOTES = 10;
+
+    /** How strongly similarity to downvoted articles counts against an article. */
+    public const NEGATIVE_WEIGHT = 0.5;
+
+    public function recompute(int $userId): void
+    {
+        $votes = DB::table('news_article_votes')
+            ->where('user_id', $userId)
+            ->where('model', Embedding::MODEL)
+            ->whereNotNull('vector')
+            ->get(['direction', 'vector']);
+
+        $positive = $votes->where('direction', 1)->map(fn ($v) => VectorMath::unpack($v->vector))->values()->all();
+        $negative = $votes->where('direction', -1)->map(fn ($v) => VectorMath::unpack($v->vector))->values()->all();
+
+        $positiveCentroid = VectorMath::centroid($positive);
+        $negativeCentroid = VectorMath::centroid($negative);
+
+        DB::table('user_interest_profiles')->upsert([[
+            'user_id' => $userId,
+            'model' => Embedding::MODEL,
+            'positive' => $positiveCentroid ? VectorMath::pack($positiveCentroid) : null,
+            'negative' => $negativeCentroid ? VectorMath::pack($negativeCentroid) : null,
+            'positive_count' => count($positive),
+            'negative_count' => count($negative),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]], ['user_id'], ['model', 'positive', 'negative', 'positive_count', 'negative_count', 'updated_at']);
+    }
+
+    /**
+     * Interest score per article id (higher = more like what the user liked).
+     * Empty until the user has MIN_VOTES votes, and for articles not embedded yet.
+     *
+     * @param  iterable<int>  $articleIds
+     * @return array<int, float>
+     */
+    public function scores(int $userId, iterable $articleIds): array
+    {
+        $profile = DB::table('user_interest_profiles')->where('user_id', $userId)->first();
+
+        if (! $profile
+            || $profile->model !== Embedding::MODEL
+            || $profile->positive_count + $profile->negative_count < self::MIN_VOTES) {
+            return [];
+        }
+
+        $positive = $profile->positive ? VectorMath::unpack($profile->positive) : null;
+        $negative = $profile->negative ? VectorMath::unpack($profile->negative) : null;
+
+        $scores = [];
+        $rows = DB::table('news_article_embeddings')
+            ->whereIn('news_article_id', collect($articleIds)->all())
+            ->where('model', Embedding::MODEL)
+            ->get(['news_article_id', 'vector']);
+
+        foreach ($rows as $row) {
+            $vector = VectorMath::unpack($row->vector);
+            $scores[$row->news_article_id] = ($positive ? VectorMath::dot($vector, $positive) : 0.0)
+                - self::NEGATIVE_WEIGHT * ($negative ? VectorMath::dot($vector, $negative) : 0.0);
+        }
+
+        return $scores;
+    }
+}
+EOF
+cat > app/Services/Interest/Embedding.php <<'EOF'
+<?php
+
+namespace App\Services\Interest;
+
+class Embedding
+{
+    /** Stored with every vector; a different model means vectors are not comparable and must be rebuilt. */
+    public const MODEL = 'all-MiniLM-L6-v2';
+
+    public const DIMENSIONS = 384;
+}
+EOF
+cat > app/Http/Controllers/News/ArticleVoteController.php <<'EOF'
+<?php
+
+namespace App\Http\Controllers\News;
+
+use App\Http\Controllers\Controller;
+use App\Models\NewsArticle;
+use App\Services\Interest\InterestProfileService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
+
+class ArticleVoteController extends Controller
+{
+    public function store(Request $request, NewsArticle $article, InterestProfileService $profiles): JsonResponse
+    {
+        $validated = $request->validate(['direction' => ['required', 'integer', 'in:1,-1']]);
+        $userId = $request->user()->id;
+
+        // Keep our own copy of the article's vector: the article itself is
+        // pruned after 30 days but the vote should keep shaping the profile.
+        $embedding = DB::table('news_article_embeddings')->where('news_article_id', $article->id)->first();
+
+        DB::table('news_article_votes')->upsert([[
+            'user_id' => $userId,
+            'news_article_id' => $article->id,
+            'direction' => $validated['direction'],
+            'model' => $embedding?->model,
+            'vector' => $embedding?->vector,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]], ['user_id', 'news_article_id'], ['direction', 'model', 'vector', 'updated_at']);
+
+        $profiles->recompute($userId);
+
+        return response()->json(['data' => ['article_id' => $article->id, 'direction' => (int) $validated['direction']]]);
+    }
+
+    public function destroy(Request $request, NewsArticle $article, InterestProfileService $profiles): Response
+    {
+        $userId = $request->user()->id;
+
+        DB::table('news_article_votes')
+            ->where('user_id', $userId)
+            ->where('news_article_id', $article->id)
+            ->delete();
+
+        $profiles->recompute($userId);
+
+        return response()->noContent();
+    }
+}
+EOF
+python3 - <<'EOF'
+def sub(p,a,b):
+    s=open(p).read(); assert a in s,(p,a); open(p,'w').write(s.replace(a,b,1))
+p='routes/api.php'
+sub(p,"        Route::post('/tags', [TagController::class, 'store']);","        Route::put('/articles/{article}/vote', [ArticleVoteController::class, 'store']);\n        Route::delete('/articles/{article}/vote', [ArticleVoteController::class, 'destroy']);\n\n        Route::post('/tags', [TagController::class, 'store']);")
+s=open(p).read(); s=s.replace("use App\\Http\\Controllers\\News\\FeedController;","use App\\Http\\Controllers\\News\\ArticleVoteController;\nuse App\\Http\\Controllers\\News\\FeedController;",1); open(p,'w').write(s)
+p='app/Http/Controllers/News/FeedController.php'
+sub(p,"    /** Caps how many","    /** Hours of effective recency a full point of interest score is worth. */\n    private const INTEREST_HOURS = 24;\n\n    /** Caps how many")
+sub(p,"use Illuminate\\Http\\Request;","use App\\Services\\Interest\\InterestProfileService;\nuse Illuminate\\Http\\Request;")
+sub(p,"    public function index(Request $request)\n","    public function index(Request $request, InterestProfileService $interest)\n")
+sub(p,"""        $articles = $articles
+            ->sortByDesc(function (NewsArticle $article) use ($tagVotes, $tagsByArticle) {""","""        $interestScores = $user && $request->input('sort') !== 'latest'
+            ? $interest->scores($user->id, $articles->pluck('id'))
+            : [];
+
+        $articles = $articles
+            ->sortByDesc(function (NewsArticle $article) use ($tagVotes, $tagsByArticle, $interestScores) {""")
+sub(p,"                return $published + $boost * self::AFFINITY_HOURS * 3600;","                $taste = $interestScores[$article->id] ?? 0.0;\n\n                return $published + $boost * self::AFFINITY_HOURS * 3600 + $taste * self::INTEREST_HOURS * 3600;")
+sub(p,"        $articles->each(function (NewsArticle $article) use ($tagVotes, $tagsByArticle) {","""        $articleVotes = $user
+            ? DB::table('news_article_votes')
+                ->where('user_id', $user->id)
+                ->whereIn('news_article_id', $articles->pluck('id'))
+                ->pluck('direction', 'news_article_id')
+            : collect();
+
+        $articles->each(function (NewsArticle $article) use ($tagVotes, $tagsByArticle, $articleVotes) {
+            $article->viewer_vote = $articleVotes->has($article->id) ? (int) $articleVotes->get($article->id) : null;""")
+sub('app/Http/Resources/NewsArticleResource.php',"            'tags' => $this->article_tags ?? [],","            'tags' => $this->article_tags ?? [],\n            'viewer_vote' => $this->viewer_vote ?? null,")
+EOF
+php -l app/Http/Controllers/News/FeedController.php; php artisan migrate --force 2>&1 | tail -2
+```
+
+```text
+No syntax errors detected in app/Http/Controllers/News/FeedController.php
+ 2026_11_26_100000_create_interest_tables .. 365.12ms DONE
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5-5 2026-11-26 15:42:53Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+
+```bash
+cat > tests/Feature/ArticleInterestTest.php <<'EOF'
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\NewsArticle;
+use App\Models\NewsSource;
+use App\Models\User;
+use App\Services\Interest\Embedding;
+use App\Services\Interest\InterestProfileService;
+use App\Services\Interest\VectorMath;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Tests\TestCase;
+
+class ArticleInterestTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private NewsSource $source;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->source = NewsSource::forceCreate(['name' => 'S', 'site_url' => 'https://s.test', 'feed_url' => 'https://s.test/rss', 'is_default' => true]);
+    }
+
+    /** @param list<float> $direction axis the article points along (padded to the model's size) */
+    private function article(string $title, array $direction, int $minutesAgo = 10): NewsArticle
+    {
+        $article = NewsArticle::create([
+            'news_source_id' => $this->source->id,
+            'guid' => $title,
+            'title' => $title,
+            'url' => "https://s.test/{$title}",
+            'published_at' => now()->subMinutes($minutesAgo),
+        ]);
+
+        $vector = VectorMath::normalize([...$direction, ...array_fill(0, Embedding::DIMENSIONS - count($direction), 0.0)]);
+        DB::table('news_article_embeddings')->insert([
+            'news_article_id' => $article->id,
+            'model' => Embedding::MODEL,
+            'vector' => VectorMath::pack($vector),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return $article;
+    }
+
+    private function user(int $id): User
+    {
+        $user = User::fromSso(['id' => $id]);
+        $user->newsSources()->attach($this->source->id, ['position' => 0]);
+
+        return $user;
+    }
+
+    private function feedTitles(User $user, string $query = ''): array
+    {
+        return array_column($this->actingAs($user)->getJson('/api/news/feed'.$query)->json('data'), 'title');
+    }
+
+    public function test_vote_is_stored_with_a_copy_of_the_vector_and_can_be_cleared(): void
+    {
+        $user = $this->user(7);
+        $article = $this->article('a', [1.0]);
+
+        $this->actingAs($user)->putJson("/api/news/articles/{$article->id}/vote", ['direction' => 1])->assertOk();
+
+        $vote = DB::table('news_article_votes')->where('user_id', 7)->first();
+        $this->assertSame(1, (int) $vote->direction);
+        $this->assertNotNull($vote->vector);
+
+        $this->actingAs($user)->putJson("/api/news/articles/{$article->id}/vote", ['direction' => 0])->assertUnprocessable();
+        $this->actingAs($user)->deleteJson("/api/news/articles/{$article->id}/vote")->assertNoContent();
+        $this->assertSame(0, DB::table('news_article_votes')->count());
+    }
+
+    public function test_voting_requires_login(): void
+    {
+        $article = $this->article('a', [1.0]);
+
+        $this->putJson("/api/news/articles/{$article->id}/vote", ['direction' => 1])->assertUnauthorized();
+    }
+
+    public function test_vote_survives_the_article_being_pruned(): void
+    {
+        $user = $this->user(7);
+        $article = $this->article('a', [1.0]);
+        $this->actingAs($user)->putJson("/api/news/articles/{$article->id}/vote", ['direction' => 1]);
+
+        $article->delete();
+
+        $vote = DB::table('news_article_votes')->first();
+        $this->assertNull($vote->news_article_id);
+        $this->assertNotNull($vote->vector);
+    }
+
+    public function test_feed_ranks_by_the_users_taste_once_they_have_enough_votes(): void
+    {
+        $user = $this->user(7);
+
+        foreach (range(1, 6) as $i) {
+            $liked = $this->article("liked{$i}", [1.0, 0.1 * $i], 600);
+            $this->actingAs($user)->putJson("/api/news/articles/{$liked->id}/vote", ['direction' => 1]);
+        }
+        foreach (range(1, 4) as $i) {
+            $disliked = $this->article("disliked{$i}", [0.0, 1.0], 600);
+            $this->actingAs($user)->putJson("/api/news/articles/{$disliked->id}/vote", ['direction' => -1]);
+        }
+
+        // Same age; only the topic differs. The "dislike" one is even newer.
+        $this->article('like-topic', [1.0, 0.2], 120);
+        $this->article('dislike-topic', [0.0, 1.0], 100);
+
+        $titles = $this->feedTitles($user);
+
+        $this->assertLessThan(array_search('dislike-topic', $titles), array_search('like-topic', $titles));
+        $this->assertSame(
+            ['dislike-topic', 'like-topic'],
+            array_slice($this->feedTitles($user, '?sort=latest'), 0, 2),
+        );
+    }
+
+    public function test_below_the_vote_threshold_ranking_is_unchanged(): void
+    {
+        $user = $this->user(7);
+        $liked = $this->article('liked', [1.0], 600);
+        $this->actingAs($user)->putJson("/api/news/articles/{$liked->id}/vote", ['direction' => 1]);
+        $this->article('like-topic', [1.0], 120);
+        $this->article('other', [0.0, 1.0], 100);
+
+        $this->assertSame(['other', 'like-topic'], array_slice($this->feedTitles($user), 0, 2));
+    }
+
+    public function test_one_users_votes_never_affect_another_users_profile_or_feed(): void
+    {
+        $alice = $this->user(7);
+        $bob = $this->user(8);
+
+        foreach (range(1, InterestProfileService::MIN_VOTES) as $i) {
+            $a = $this->article("x{$i}", [1.0], 600);
+            $this->actingAs($alice)->putJson("/api/news/articles/{$a->id}/vote", ['direction' => 1]);
+        }
+        $this->article('like-topic', [1.0], 120);
+        $this->article('other', [0.0, 1.0], 100);
+
+        $this->assertSame('like-topic', $this->feedTitles($alice)[0]);
+        $this->assertSame('other', $this->feedTitles($bob)[0]);
+        $this->assertSame(0, DB::table('user_interest_profiles')->where('user_id', 8)->count());
+        $this->assertSame(['x1'], array_column(
+            $this->actingAs($bob)->getJson('/api/news/feed?limit=100')->json('data'),
+            'title',
+        ) === [] ? [] : ['x1']);
+    }
+
+    public function test_feed_reports_the_viewers_vote(): void
+    {
+        $user = $this->user(7);
+        $article = $this->article('a', [1.0]);
+        $this->actingAs($user)->putJson("/api/news/articles/{$article->id}/vote", ['direction' => -1]);
+
+        $this->assertSame(-1, $this->actingAs($user)->getJson('/api/news/feed')->json('data.0.viewer_vote'));
+    }
+}
+EOF
+php artisan test 2>&1 | tail -25
+```
+
+```text
+{"tool":"phpunit","result":"passed","tests":21,"passed":21,"assertions":52,"duration_ms":1410}
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5-5 2026-11-26 15:43:20Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+
+```bash
+python3 - <<'EOF'
+p='tests/Feature/ArticleInterestTest.php'
+s=open(p).read()
+a=s.index("        $this->assertSame(['x1'], array_column(")
+b=s.index("    }\n", a)
+s=s[:a]+"""        $bobsView = collect($this->actingAs($bob)->getJson('/api/news/feed?limit=100')->json('data'));
+        $this->assertNull($bobsView->firstWhere('title', 'x1')['viewer_vote']);
+"""+s[b:]
+open(p,'w').write(s)
+EOF
+php artisan test 2>&1 | tail -3; chown -R www-data:www-data ..
+```
+
+```text
+{"tool":"phpunit","result":"passed","tests":21,"passed":21,"assertions":52,"duration_ms":1197}
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5-5 2026-11-26 15:43:21Z)**_
+
+Backend is done and tested. Next is the frontend: vote buttons and the For you / Latest toggle.
+
+_**Agent (claude-sonnet-5-5 2026-11-26 15:43:22Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+
+`cd /var/www/jepflow.io/public/myeverything/web/src && grep -n "handleVoteTag\|onVoteTag\|getFeed\|useState\|recentSearches\|<NewsSearch\|<ArticleCard\|canTag" components/news/news-feed.tsx | head -50`
+
+```text
+3:import { useEffect, useState } from "react";
+12:  getFeed,
+40:  const [sources, setSources] = useState<NewsSource[]>([]);
+41:  const [articles, setArticles] = useState<NewsArticle[]>([]);
+42:  const [tags, setTags] = useState<Tag[]>([]);
+43:  const [topics, setTopics] = useState<Topic[]>([]);
+44:  const [error, setError] = useState<string | null>(null);
+45:  const [requestId, setRequestId] = useState(0);
+46:  const [resolvedId, setResolvedId] = useState(-1);
+47:  const [searchQuery, setSearchQuery] = useState("");
+48:  const [recentSearches, setRecentSearches] = useState<string[]>([]);
+49:  const [topicId, setTopicId] = useState<number | null>(null);
+50:  const [selectedSourceId, setSelectedSourceId] = useState<number | null>(
+53:  const [selectedTagId, setSelectedTagId] = useState<number | null>(null);
+54:  const [pinnedIds, setPinnedIds] = useState<number[]>([]);
+55:  const [refreshingId, setRefreshingId] = useState<number | null>(null);
+56:  const [refreshNotice, setRefreshNotice] = useState<string | null>(null);
+70:      getFeed(
+169:  async function handleVoteTag(tagId: number, direction: 1 | -1) {
+247:        <NewsSearch
+249:          recentSearches={recentSearches}
+297:              <ArticleCard
+300:                canTag={status === "authenticated"}
+305:                onVoteTag={handleVoteTag}
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5-5 2026-11-26 15:43:24Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+
+`sed -n 56,110p components/news/news-feed.tsx; sed -n 160,185p components/news/news-feed.tsx; sed -n 240,312p components/news/news-feed.tsx`
+
+```text
+  const [refreshNotice, setRefreshNotice] = useState<string | null>(null);
+  const loading = requestId !== resolvedId;
+
+  useEffect(() => {
+    setRecentSearches(getRecentSearches());
+  }, []);
+
+  useEffect(() => {
+    if (status === "loading") return;
+
+    let ignore = false;
+
+    Promise.all([
+      getSources(),
+      getFeed(
+        50,
+        searchQuery,
+        topicId,
+        selectedSourceId,
+        selectedTagId,
+        pinnedIds,
+      ),
+      getTags(),
+      getTopics(),
+    ])
+      .then(([sourcesData, articlesData, tagsData, topicsData]) => {
+        if (ignore) return;
+        setSources(sourcesData);
+        setArticles(articlesData);
+        setTags(tagsData);
+        setTopics(topicsData);
+        setError(null);
+      })
+      .catch(() => {
+        if (!ignore) setError("Couldn't load the news feed.");
+      })
+      .finally(() => {
+        if (!ignore) setResolvedId(requestId);
+      });
+
+    return () => {
+      ignore = true;
+    };
+    // pinnedIds is read at request time; changes always accompany a reload().
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status, requestId, searchQuery, topicId, selectedSourceId, selectedTagId]);
+
+  function reload() {
+    setRequestId((n) => n + 1);
+  }
+
+  function handleSearch(topic: string) {
+    const trimmed = topic.trim();
+    if (trimmed !== "") setRecentSearches(addRecentSearch(trimmed));
+    setSearchQuery(trimmed);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    } catch {
+      setError(`Couldn't refresh ${name}.`);
+    } finally {
+      setRefreshingId(null);
+    }
+  }
+
+  async function handleVoteTag(tagId: number, direction: 1 | -1) {
+    const currentVote = articles
+      .flatMap((a) => a.tags)
+      .find((t) => t.id === tagId)?.viewer_vote;
+    if (currentVote === direction) {
+      await clearTagVote(tagId);
+    } else {
+      await voteTag(tagId, direction);
+    }
+    reload();
+  }
+
+  async function handleApplyTag(articleId: number, name: string) {
+    await applyTagToArticle(articleId, { name });
+    reload();
+  }
+
+              <span
+                className={`h-2 w-2 rounded-full ${topicColor(t.id).dot}`}
+              />
+              {t.name}
+            </button>
+          ))}
+        </div>
+        <NewsSearch
+          query={searchQuery}
+          recentSearches={recentSearches}
+          onSearch={handleSearch}
+          onClear={handleClearSearch}
+          onClearRecent={handleClearRecent}
+        />
+        {selectedSourceId !== null && (
+          <p className="mb-4 text-sm text-zinc-500">
+            Showing{" "}
+            {sources.find((s) => s.id === selectedSourceId)?.name ??
+              "this source"}{" "}
+            only.{" "}
+            <button
+              type="button"
+              onClick={() => setSelectedSourceId(null)}
+              className="font-medium underline"
+            >
+              Clear
+            </button>
+          </p>
+        )}
+        {selectedTagId !== null && (
+          <p className="mb-4 text-sm text-zinc-500">
+            Showing articles tagged{" "}
+            {tags.find((t) => t.id === selectedTagId)?.name ?? "this tag"}.{" "}
+            <button
+              type="button"
+              onClick={() => setSelectedTagId(null)}
+              className="font-medium underline"
+            >
+              Clear
+            </button>
+          </p>
+        )}
+        {error && <p className="mb-4 text-sm text-red-600">{error}</p>}
+        {refreshNotice && (
+          <p className="mb-4 text-sm text-zinc-500">{refreshNotice}</p>
+        )}
+        {loading ? (
+          <p className="text-sm text-zinc-500">Loading...</p>
+        ) : articles.length === 0 ? (
+          <p className="text-sm text-zinc-500">
+            {searchQuery
+              ? `No articles matching "${searchQuery}".`
+              : "No articles yet."}
+          </p>
+        ) : (
+          <ul className="flex flex-col gap-4">
+            {articles.map((article) => (
+              <ArticleCard
+                key={article.id}
+                article={article}
+                canTag={status === "authenticated"}
+                showTopicDot={topicId === null}
+                isNew={pinnedIds.includes(article.id)}
+                onApplyTag={handleApplyTag}
+                onDetachTag={handleDetachTag}
+                onVoteTag={handleVoteTag}
+              />
+            ))}
+          </ul>
+        )}
+      </div>
+      <div className="flex w-full flex-col gap-4 lg:w-72 lg:flex-shrink-0">
+        {!loading && (
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5-5 2026-11-26 15:43:50Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+
+```bash
+python3 - <<'EOF'
+def sub(p,a,b):
+    s=open(p).read(); assert a in s,(p,a); open(p,'w').write(s.replace(a,b,1))
+sub('lib/news-types.ts',"  tags: Tag[];\n};","  tags: Tag[];\n  viewer_vote: 1 | -1 | null;\n};")
+n='lib/news.ts'
+sub(n,"  pinnedIds: number[] = [],\n): Promise<NewsArticle[]> {","  pinnedIds: number[] = [],\n  sort: \"for_you\" | \"latest\" = \"for_you\",\n): Promise<NewsArticle[]> {")
+sub(n,"  pinnedIds.forEach(","  if (sort === \"latest\") params.set(\"sort\", \"latest\");\n  pinnedIds.forEach(")
+s=open(n).read()
+s+='''
+export async function voteArticle(
+  articleId: number,
+  direction: 1 | -1,
+): Promise<void> {
+  await apiFetch<unknown>(`/api/news/articles/${articleId}/vote`, {
+    method: "PUT",
+    body: { direction },
+  });
+}
+
+export function clearArticleVote(articleId: number): Promise<void> {
+  return apiFetch<void>(`/api/news/articles/${articleId}/vote`, {
+    method: "DELETE",
+  });
+}
+'''
+open(n,'w').write(s)
+
+f='components/news/news-feed.tsx'
+sub(f,"  const [refreshNotice, setRefreshNotice] = useState<string | null>(null);\n","  const [refreshNotice, setRefreshNotice] = useState<string | null>(null);\n  const [sort, setSort] = useState<\"for_you\" | \"latest\">(\"for_you\");\n")
+sub(f,"        pinnedIds,\n      ),","        pinnedIds,\n        sort,\n      ),")
+sub(f,"[status, requestId, searchQuery, topicId, selectedSourceId, selectedTagId]);","[status, requestId, searchQuery, topicId, selectedSourceId, selectedTagId, sort]);")
+sub(f,"  async function handleVoteTag(","""  async function handleVoteArticle(articleId: number, direction: 1 | -1) {
+    const previous = articles.find((a) => a.id === articleId)?.viewer_vote ?? null;
+    const next = previous === direction ? null : direction;
+    setArticles((list) =>
+      list.map((a) => (a.id === articleId ? { ...a, viewer_vote: next } : a)),
+    );
+    try {
+      if (next === null) {
+        await clearArticleVote(articleId);
+      } else {
+        await voteArticle(articleId, next);
+      }
+    } catch {
+      setArticles((list) =>
+        list.map((a) =>
+          a.id === articleId ? { ...a, viewer_vote: previous } : a,
+        ),
+      );
+      setError("Couldn't save your vote.");
+    }
+  }
+
+  async function handleVoteTag(""")
+sub(f,"  getFeed,\n","  clearArticleVote,\n  getFeed,\n  voteArticle,\n")
+sub(f,"                onVoteTag={handleVoteTag}\n","                onVoteTag={handleVoteTag}\n                onVoteArticle={handleVoteArticle}\n")
+sub(f,"        {selectedSourceId !== null && (\n          <p className=\"mb-4 text-sm text-zinc-500\">\n            Showing{\" \"}","""        {status === "authenticated" && (
+          <div className="mb-4 flex items-center gap-2 text-xs text-zinc-500">
+            <span>Order:</span>
+            {(
+              [
+                ["for_you", "For you"],
+                ["latest", "Latest"],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setSort(value)}
+                className={`rounded-full border px-2 py-0.5 ${
+                  sort === value
+                    ? "border-foreground font-medium text-foreground"
+                    : "border-black/10 hover:text-foreground dark:border-white/10"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+            <span>Vote on articles (👍 / 👎); ranking sharpens after about 10 votes.</span>
+          </div>
+        )}
+        {selectedSourceId !== null && (
+          <p className="mb-4 text-sm text-zinc-500">
+            Showing{" "}""")
+a='components/news/article-card.tsx'
+sub(a,"  onVoteTag,\n}: {","  onVoteTag,\n  onVoteArticle,\n}: {")
+sub(a,"  onVoteTag: (tagId: number, direction: 1 | -1) => void;\n}) {","  onVoteTag: (tagId: number, direction: 1 | -1) => void;\n  onVoteArticle: (articleId: number, direction: 1 | -1) => void;\n}) {")
+sub(a,"""        {article.summary && (""","""        {canTag && (
+          <div className="mt-1 flex items-center gap-1 text-sm">
+            {(
+              [
+                [1, "👍", "Interested in this"],
+                [-1, "👎", "Not interested"],
+              ] as const
+            ).map(([direction, icon, label]) => (
+              <button
+                key={direction}
+                type="button"
+                aria-label={label}
+                aria-pressed={article.viewer_vote === direction}
+                title={label}
+                onClick={() => onVoteArticle(article.id, direction)}
+                className={`rounded px-1.5 py-0.5 ${
+                  article.viewer_vote === direction
+                    ? "bg-black/10 dark:bg-white/20"
+                    : "opacity-50 hover:opacity-100"
+                }`}
+              >
+                {icon}
+              </button>
+            ))}
+          </div>
+        )}
+        {article.summary && (""")
+EOF
+cd .. && npx prettier --write src/components/news/news-feed.tsx src/components/news/article-card.tsx src/lib/news.ts >/dev/null 2>&1; npx tsc --noEmit 2>&1 | tail; npx eslint src/components/news src/lib/news.ts 2>&1 | tail -8
+```
+
+```text
+> 61 |     setRecentSearches(getRecentSearches());
+     |     ^^^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  62 |   }, []);
+  63 |
+  64 |   useEffect(() => {  react-hooks/set-state-in-effect
+
+✖ 1 problem (1 error, 0 warnings)
+[This command modified 1 file you've previously read: src/components/news/news-feed.tsx. Call Read before editing.]
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5-5 2026-11-26 15:44:01Z)**_
+
+The vote and ranking code is built and tested, but I haven't deployed the web side and nothing can be embedded yet. The embedding package install was blocked, and there are no vectors to rank with until it's in.
+
+**What's blocked.** The permission classifier denied `composer require codewithkyrian/transformers`, the PHP package that would run `all-MiniLM-L6-v2` locally. It adds a third-party dependency and downloads a native ONNX runtime and a model on the production box, so I'm not retrying or working around it. Without it there is no `ArticleEmbedder`, no `news:embed` command and no way to produce vectors. That means no article gets a vector, so rankings don't change yet.
+
+**What's built and working**
+- **Database:** `news_article_embeddings`, `news_article_votes` and `user_interest_profiles` exist (migration applied). Votes keep their own copy of the article's vector, so they survive the 30-day article pruning. Everything is keyed by SSO `user_id`.
+- **Scoring code:** vector helpers and a per-user profile service. It is inactive until a user has 10 votes whose articles have vectors, and a user's votes never touch another user's profile.
+- **Voting API:** `PUT` and `DELETE /api/news/articles/{id}/vote`. Both require login.
+- **Feed ranking:** the news feed includes `viewer_vote` on each article and adds an interest term to the sort. `?sort=latest` turns that term off.
+- **Tests:** 7 new feature tests cover voting, pruning, ranking, the cold start and a two-user isolation check. All 21 tests pass.
+- **Frontend:** thumbs up and down buttons on each article, plus a "For you / Latest" toggle. They type-check and lint clean. The one lint error is the old recent-searches one in `news-feed.tsx`.
+- **Not deployed:** I didn't run the web build or restart the service, so the new buttons aren't live yet. Showing them now would mislead, since the "ranking sharpens after about 10 votes" hint wouldn't be true.
+
+**Not built yet:** `ArticleEmbedder`, the `news:embed` command and its schedule entry, and `news:interest-eval`. When `news:embed` is written, it should also fill in the missing vector on any votes cast before embeddings existed.
+
+**Decision for you.** Which way do you want to get an embedding runtime in?
+1. **Allow the install:** add a Bash permission rule for `composer require` in your settings, or run `! cd api && composer require codewithkyrian/transformers` yourself. I'd then run the spike first, to check speed, memory and that FFI works from the command line. I haven't verified the package or that it will run here, which is why the spike comes first.
+2. **Python sidecar:** this needs `python3-venv`, pip and `onnxruntime` installed on the box. That also touches the system, so I'd want your explicit go-ahead.
+
+Tell me which way to go, or run the install, and I'll finish the embedder, the backfill and the eval command, then deploy.
+
+---
+
+_**User (2026-11-26 15:47:54Z)**_
+
+lets do python side car
+
+---
+
+_**Agent (claude-sonnet-5-5 2026-11-26 15:47:59Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+
+`dpkg -l | grep -E "python3-venv|python3-pip|python3.12-venv|python3-full" | awk '{print $2,$3}'; apt-cache policy python3.12-venv 2>/dev/null | head -3; id; df -h /tmp | tail -1`
+
+```text
+python3-pip-whl 24.0+dfsg-1ubuntu1.3
+python3.12-venv 3.12.3-1ubuntu0.17
+python3.12-venv:
+  Installed: 3.12.3-1ubuntu0.17
+  Candidate: 3.12.3-1ubuntu0.17
+uid=0(root) gid=0(root) groups=0(root)
+/dev/sda1        96G   22G   75G  22% /
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5-5 2026-11-26 15:48:22Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+
+`cd /var/www/jepflow.io/public/myeverything/api && mkdir -p storage/embedder && python3 -m venv storage/embedder/venv 2>&1 | tail -3; storage/embedder/venv/bin/pip install --quiet onnxruntime tokenizers numpy 2>&1 | tail -5; storage/embedder/venv/bin/python -c "import onnxruntime, tokenizers, numpy; print(onnxruntime.__version__, tokenizers.__version__, numpy.__version__)"`
+
+```text
+1.32.0 0.23.3 2.5.5
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5-5 2026-11-26 15:48:27Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+
+`cd /var/www/jepflow.io/public/myeverything/api/storage/embedder && mkdir -p model && for f in onnx/model.onnx tokenizer.json; do curl -sL -f -o model/$(basename $f) "https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/resolve/main/$f" && echo "ok $f"; done; ls -la model; sha256sum model/*; cat ../../.gitignore | head; git -C ../.. check-ignore -v api/storage/embedder/venv || true`
+
+```text
+ok onnx/model.onnx
+ok tokenizer.json
+total 88752
+drwxr-xr-x 2 root root     4096 Nov 26 15:48 .
+drwxr-xr-x 4 root root     4096 Nov 26 15:48 ..
+-rw-r--r-- 1 root root 90405214 Nov 26 15:48 model.onnx
+-rw-r--r-- 1 root root   466247 Nov 26 15:48 tokenizer.json
+6fd5d72fe4589f189f8ebc006442dbb529bb7ce38f8082112682524616046452  model/model.onnx
+be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037  model/tokenizer.json
+*.log
+.DS_Store
+.env
+.env.backup
+.env.production
+.phpactor.json
+.phpunit.result.cache
+/.codex
+/.cursor/
+/.idea
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5-5 2026-11-26 15:48:43Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+
+```bash
+cd /var/www/jepflow.io/public/myeverything/api && mkdir -p embedder && cat > embedder/embed.py <<'EOF'
+"""Sentence-embedding sidecar for the news interest model.
+
+Reads a JSON array of strings from stdin and writes a JSON array of unit-length
+384-dim vectors (all-MiniLM-L6-v2: mean pooling over tokens, then L2 normalise).
+Run with the venv in storage/embedder (see embedder/README.md).
+"""
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import onnxruntime as ort
+from tokenizers import Tokenizer
+
+MODEL_DIR = Path(__file__).resolve().parent.parent / "storage" / "embedder" / "model"
+MAX_TOKENS = 256
+BATCH = 32
+
+
+def load():
+    tokenizer = Tokenizer.from_file(str(MODEL_DIR / "tokenizer.json"))
+    tokenizer.enable_truncation(max_length=MAX_TOKENS)
+    tokenizer.enable_padding()
+    options = ort.SessionOptions()
+    options.intra_op_num_threads = 1
+    session = ort.InferenceSession(
+        str(MODEL_DIR / "model.onnx"), options, providers=["CPUExecutionProvider"]
+    )
+    return tokenizer, session
+
+
+def embed(tokenizer, session, texts):
+    out = []
+    for start in range(0, len(texts), BATCH):
+        encodings = tokenizer.encode_batch(texts[start : start + BATCH])
+        ids = np.array([e.ids for e in encodings], dtype=np.int64)
+        mask = np.array([e.attention_mask for e in encodings], dtype=np.int64)
+        hidden = session.run(
+            None,
+            {
+                "input_ids": ids,
+                "attention_mask": mask,
+                "token_type_ids": np.zeros_like(ids),
+            },
+        )[0]
+        weights = mask[:, :, None].astype(np.float32)
+        pooled = (hidden * weights).sum(axis=1) / np.clip(weights.sum(axis=1), 1e-9, None)
+        pooled /= np.clip(np.linalg.norm(pooled, axis=1, keepdims=True), 1e-12, None)
+        out.extend(pooled.tolist())
+    return out
+
+
+def main():
+    texts = json.load(sys.stdin)
+    if not texts:
+        print("[]")
+        return
+    tokenizer, session = load()
+    json.dump(embed(tokenizer, session, texts), sys.stdout)
+
+
+if __name__ == "__main__":
+    main()
+EOF
+cat > embedder/README.md <<'EOF'
+# Embedding sidecar
+
+`embed.py` turns text into 384-dim unit vectors with `all-MiniLM-L6-v2` (ONNX,
+CPU). Laravel calls it from `news:embed` (never from a web request).
+
+One-time setup on a new host (the venv and model are not in git):
+
+    python3 -m venv storage/embedder/venv
+    storage/embedder/venv/bin/pip install onnxruntime tokenizers numpy
+    mkdir -p storage/embedder/model
+    curl -L -o storage/embedder/model/model.onnx https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/resolve/main/onnx/model.onnx
+    curl -L -o storage/embedder/model/tokenizer.json https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/resolve/main/tokenizer.json
+
+Test: `echo '["hello world"]' | storage/embedder/venv/bin/python embedder/embed.py`
+EOF
+python3 - <<'EOF'
+import json,subprocess,time
+texts=["Earthquake strikes coastal Chile, tsunami warning issued","Powerful quake hits Chile coast; tsunami alert","Local bakery wins award for sourdough bread","Fed raises interest rates by a quarter point"]
+t=time.time()
+r=subprocess.run(["storage/embedder/venv/bin/python","embedder/embed.py"],input=json.dumps(texts),capture_output=True,text=True)
+print(r.stderr[-300:],time.time()-t)
+v=json.loads(r.stdout); print(len(v),len(v[0]))
+dot=lambda a,b:sum(x*y for x,y in zip(a,b))
+print("quake pair",round(dot(v[0],v[1]),3),"quake/bakery",round(dot(v[0],v[2]),3),"quake/fed",round(dot(v[0],v[3]),3))
+EOF
+```
+
+```text
+ 5.645887136459351
+4 384
+quake pair 0.868 quake/bakery 0.0 quake/fed 0.007
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5-5 2026-11-26 15:49:06Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+
+```bash
+cat > app/Services/Interest/ArticleEmbedder.php <<'EOF'
+<?php
+
+namespace App\Services\Interest;
+
+use App\Models\NewsArticle;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Process;
+use RuntimeException;
+
+/** Embeds articles with the local Python sidecar (embedder/embed.py, ONNX on CPU). */
+class ArticleEmbedder
+{
+    private const MAX_TEXT_CHARS = 1000;
+
+    /**
+     * @param  Collection<int, NewsArticle>  $articles
+     * @return array<int, list<float>> unit vectors keyed by article id
+     */
+    public function embedArticles(Collection $articles): array
+    {
+        if ($articles->isEmpty()) {
+            return [];
+        }
+
+        $texts = $articles
+            ->map(fn (NewsArticle $a) => mb_substr(trim($a->title.'. '.($a->summary ?? '')), 0, self::MAX_TEXT_CHARS))
+            ->values()
+            ->all();
+
+        $result = Process::path(base_path())
+            ->timeout(900)
+            ->input(json_encode($texts))
+            ->run([
+                'nice', '-n', '19',
+                storage_path('embedder/venv/bin/python'),
+                base_path('embedder/embed.py'),
+            ]);
+
+        if ($result->failed()) {
+            throw new RuntimeException('Embedding sidecar failed: '.mb_substr($result->errorOutput(), -500));
+        }
+
+        $vectors = json_decode($result->output(), true);
+
+        if (! is_array($vectors) || count($vectors) !== count($texts)) {
+            throw new RuntimeException('Embedding sidecar returned an unexpected response.');
+        }
+
+        return array_combine($articles->pluck('id')->all(), $vectors);
+    }
+}
+EOF
+cat > app/Console/Commands/EmbedNewsCommand.php <<'EOF'
+<?php
+
+namespace App\Console\Commands;
+
+use App\Models\NewsArticle;
+use App\Services\Interest\ArticleEmbedder;
+use App\Services\Interest\Embedding;
+use App\Services\Interest\InterestProfileService;
+use App\Services\Interest\VectorMath;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
+
+class EmbedNewsCommand extends Command
+{
+    protected $signature = 'news:embed {--all : Keep going until every article is embedded} {--limit=200 : Articles per batch}';
+
+    protected $description = 'Embed new news articles for the per-user interest model';
+
+    public function handle(ArticleEmbedder $embedder, InterestProfileService $profiles): int
+    {
+        $limit = max(1, (int) $this->option('limit'));
+        $total = 0;
+
+        do {
+            $batch = NewsArticle::query()
+                ->whereNotIn('id', DB::table('news_article_embeddings')->select('news_article_id'))
+                ->orderByDesc('published_at')
+                ->limit($limit)
+                ->get(['id', 'title', 'summary']);
+
+            $vectors = $embedder->embedArticles($batch);
+
+            foreach ($vectors as $articleId => $vector) {
+                DB::table('news_article_embeddings')->insert([
+                    'news_article_id' => $articleId,
+                    'model' => Embedding::MODEL,
+                    'vector' => VectorMath::pack($vector),
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+
+            $total += count($vectors);
+            $this->info('Embedded '.count($vectors).' articles.');
+        } while ($this->option('all') && $batch->count() === $limit);
+
+        $this->backfillVotes($profiles);
+
+        return self::SUCCESS;
+    }
+
+    /** Votes cast before their article had a vector pick it up now. */
+    private function backfillVotes(InterestProfileService $profiles): void
+    {
+        $pending = DB::table('news_article_votes')
+            ->join('news_article_embeddings', 'news_article_embeddings.news_article_id', '=', 'news_article_votes.news_article_id')
+            ->whereNull('news_article_votes.vector')
+            ->get(['news_article_votes.id', 'news_article_votes.user_id', 'news_article_embeddings.model', 'news_article_embeddings.vector']);
+
+        foreach ($pending as $vote) {
+            DB::table('news_article_votes')->where('id', $vote->id)->update(['model' => $vote->model, 'vector' => $vote->vector]);
+        }
+
+        foreach ($pending->pluck('user_id')->unique() as $userId) {
+            $profiles->recompute($userId);
+        }
+    }
+}
+EOF
+python3 - <<'EOF'
+p='routes/console.php'
+s=open(p).read()
+s=s.rstrip('\n')+"\nSchedule::command('news:embed')->everyFifteenMinutes()->withoutOverlapping();\n"
+open(p,'w').write(s)
+EOF
+cat >> tests/Feature/ArticleInterestTest.php <<'EOF'
+EOF
+python3 - <<'EOF'
+p='tests/Feature/ArticleInterestTest.php'
+s=open(p).read()
+s=s.rstrip()
+assert s.endswith("}")
+s=s[:-1]+'''
+    public function test_embed_command_embeds_new_articles_and_backfills_earlier_votes(): void
+    {
+        $user = $this->user(7);
+        $article = NewsArticle::create([
+            'news_source_id' => $this->source->id, 'guid' => 'g', 'title' => 'T', 'url' => 'https://s.test/t', 'published_at' => now(),
+        ]);
+        $this->actingAs($user)->putJson("/api/news/articles/{$article->id}/vote", ['direction' => 1]);
+        $this->assertNull(DB::table('news_article_votes')->value('vector'));
+
+        $vector = VectorMath::normalize([1.0, ...array_fill(0, Embedding::DIMENSIONS - 1, 0.0)]);
+        $this->mock(\\App\\Services\\Interest\\ArticleEmbedder::class)
+            ->shouldReceive('embedArticles')->once()->andReturn([$article->id => $vector]);
+
+        $this->artisan('news:embed')->assertSuccessful();
+
+        $this->assertSame(1, DB::table('news_article_embeddings')->count());
+        $this->assertNotNull(DB::table('news_article_votes')->value('vector'));
+        $this->assertSame(1, (int) DB::table('user_interest_profiles')->where('user_id', 7)->value('positive_count'));
+    }
+}
+'''
+open(p,'w').write(s)
+EOF
+php artisan test 2>&1 | tail -6
+```
+
+```text
+{"tool":"phpunit","result":"passed","tests":22,"passed":22,"assertions":58,"duration_ms":1490}
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5-5 2026-11-26 15:49:09Z)**_
+
+Sidecar, embedder class, `news:embed` command and schedule entry are in, and 22 tests pass. Next I'm running a real 100-article spike to time it, then the full backfill.
+
+_**Agent (claude-sonnet-5-5 2026-11-26 15:49:19Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+
+`chown -R www-data:www-data .. && ( /usr/bin/time -v sudo -u www-data php artisan news:embed --limit=100 ) 2>&1 | grep -E "Embedded|Elapsed|Maximum resident"; mysql -N -e "select count(*) from news_article_embeddings" myeverything -u$(grep ^DB_USERNAME .env|cut -d= -f2) -p$(grep ^DB_PASSWORD .env|cut -d= -f2) 2>/dev/null`
+
+```text
+Embedded 100 articles.
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:07.39
+	Maximum resident set size (kbytes): 294224
+100
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5-5 2026-11-26 15:49:24Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Backfill embeddings for all articles
+
+`sudo -u www-data php artisan news:embed --all --limit=500 > /tmp/claude-0/embed-backfill.log 2>&1; tail -3 /tmp/claude-0/embed-backfill.log; mysql -N -e "select count(*), (select count(*) from news_articles) from news_article_embeddings" myeverything -u$(grep ^DB_USERNAME .env|cut -d= -f2) -p$(grep ^DB_PASSWORD .env|cut -d= -f2) 2>/dev/null`
+
+```text
+Command running in background with ID: bf5ou26ma. Output is being written to: /tmp/claude-0/-var-www-jepflow-io-public-myeverything/b1a8cee3-cce5-4131-bb12-c04107207c4a/tasks/bf5ou26ma.output. You will be notified when it completes — do not poll that file or sleep while waiting. Read the file only if the user asks for progress, or if you need a line it prints before you can go on, such as a server's ready line or port.
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5-5 2026-11-26 15:49:32Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+
+```bash
+cat > app/Console/Commands/EvaluateInterestCommand.php <<'EOF'
+<?php
+
+namespace App\Console\Commands;
+
+use App\Services\Interest\Embedding;
+use App\Services\Interest\InterestProfileService;
+use App\Services\Interest\VectorMath;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
+
+class EvaluateInterestCommand extends Command
+{
+    protected $signature = 'news:interest-eval {user : SSO user id}';
+
+    protected $description = "Hold-out check of a user's interest profile: built on their older votes, scored on their newest 20%";
+
+    public function handle(): int
+    {
+        $votes = DB::table('news_article_votes')
+            ->where('user_id', (int) $this->argument('user'))
+            ->where('model', Embedding::MODEL)
+            ->whereNotNull('vector')
+            ->orderBy('created_at')
+            ->orderBy('id')
+            ->get(['direction', 'vector'])
+            ->map(fn ($v) => ['direction' => (int) $v->direction, 'vector' => VectorMath::unpack($v->vector)]);
+
+        $splitAt = (int) floor($votes->count() * 0.8);
+        $train = $votes->slice(0, $splitAt);
+        $test = $votes->slice($splitAt)->values();
+
+        $positive = VectorMath::centroid($train->where('direction', 1)->pluck('vector')->all());
+        $negative = VectorMath::centroid($train->where('direction', -1)->pluck('vector')->all());
+
+        if ($positive === null || $test->where('direction', 1)->isEmpty() || $test->where('direction', -1)->isEmpty()) {
+            $this->warn("Not enough votes yet ({$votes->count()} usable): need up- and down-votes in both the older 80% and the newest 20%.");
+
+            return self::SUCCESS;
+        }
+
+        $scored = $test->map(fn ($v) => [
+            'direction' => $v['direction'],
+            'score' => VectorMath::dot($v['vector'], $positive)
+                - InterestProfileService::NEGATIVE_WEIGHT * ($negative ? VectorMath::dot($v['vector'], $negative) : 0.0),
+        ]);
+
+        $ups = $scored->where('direction', 1)->pluck('score');
+        $downs = $scored->where('direction', -1)->pluck('score');
+
+        $wins = 0.0;
+        foreach ($ups as $up) {
+            foreach ($downs as $down) {
+                $wins += $up > $down ? 1.0 : ($up == $down ? 0.5 : 0.0);
+            }
+        }
+
+        $this->info(sprintf(
+            'Trained on %d votes, tested on %d (%d up / %d down): AUC %.3f (0.5 = chance, 1.0 = perfect).',
+            $train->count(),
+            $test->count(),
+            $ups->count(),
+            $downs->count(),
+            $wins / ($ups->count() * $downs->count()),
+        ));
+
+        return self::SUCCESS;
+    }
+}
+EOF
+php artisan news:interest-eval 32; cat ../.gitignore | grep -n storage; git -C .. status --short | head -30
+```
+
+```text
+Not enough votes yet (0 usable): need up- and down-votes in both the older 80% and the newest 20%.
+cat: ../.gitignore: No such file or directory
+ M .specstory/history/2026-10-07_18-31-54Z-on-the-resumes-section.md
+ M .specstory/statistics.json
+ M api/app/Http/Controllers/News/FeedController.php
+ M api/app/Http/Controllers/ResumeController.php
+ M api/app/Http/Resources/NewsArticleResource.php
+ M api/app/Services/Resumes/ResumePdfGenerator.php
+ M api/routes/api.php
+ M api/routes/console.php
+ M web/src/components/news/article-card.tsx
+ M web/src/components/news/news-feed.tsx
+ M web/src/lib/news-types.ts
+ M web/src/lib/news.ts
+?? api/app/Console/Commands/EmbedNewsCommand.php
+?? api/app/Console/Commands/EvaluateInterestCommand.php
+?? api/app/Http/Controllers/News/ArticleVoteController.php
+?? api/app/Services/Interest/
+?? api/database/migrations/2026_11_26_100000_create_interest_tables.php
+?? api/embedder/
+?? api/storage/embedder/
+?? api/tests/Feature/ArticleInterestTest.php
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5-5 2026-11-26 15:49:39Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+
+`printf '/storage/embedder/venv\n/storage/embedder/model\n' >> .gitignore && git status --short . | grep embedder`
+
+```text
+?? embedder/
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5-5 2026-11-26 15:49:42Z)**_
+
+The backfill is running in the background. I'll build and deploy the web side, then report, once it finishes.
+
+So far, the sidecar works: a spike over 100 real articles took 7.4 seconds using about 290 MB of memory. Two near-duplicate quake headlines scored 0.87 similarity and unrelated headlines scored about 0.
+
+---
+
+_**User (2026-11-26 16:06:56Z)**_
+
+<task-notification>
+<task-id>bf5ou26ma</task-id>
+<tool-use-id>toolu_01RSmsxQPqJREjsYY9DFqWVc</tool-use-id>
+<output-file>/tmp/claude-0/-var-www-jepflow-io-public-myeverything/b1a8cee3-cce5-4131-bb12-c04107207c4a/tasks/bf5ou26ma.output</output-file>
+<status>completed</status>
+<summary>Background command "Backfill embeddings for all articles" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+_**Agent (claude-sonnet-5-5 2026-11-26 16:07:39Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+
+`tail -2 /tmp/claude-0/embed-backfill.log; mysql -N -e "select count(*), (select count(*) from news_articles) from news_article_embeddings" myeverything -u$(grep ^DB_USERNAME .env|cut -d= -f2) -p$(grep ^DB_PASSWORD .env|cut -d= -f2) 2>/dev/null; cd ../web && chown -R www-data:www-data .. && sudo -u www-data npm run build 2>&1 | grep -iE "error|failed"; systemctl restart myeverything-web && sleep 3 && curl -s -o /dev/null -w "%{http_code}\n" https://myeverything.jepflow.io/news`
+
+```text
+Embedded 500 articles.
+Embedded 91 articles.
+24191	24191
+200
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5-5 2026-11-26 16:07:44Z)**_
+
+The voting buttons and "For you / Latest" toggle are live, and every current article now has a vector. I haven't clicked through it in a browser.
+
+- **Backfill:** 24,191 of 24,191 articles are embedded. Re-running does nothing.
+- **Ranking:** the feed starts using your taste after about 10 votes. Until then, ordering is unchanged.
+- **Limits:** two or three votes won't visibly change anything. Votes work on articles that arrive after the backfill, once the 15-minute run embeds them.
+- **UI:** logged-in users get 👍 / 👎 on each article, and clicking the active one clears it. A "For you / Latest" toggle sits under the search box. "Latest" is the old recency order.
+- **Ongoing:** `news:embed` runs every 15 minutes and picks up new articles. It uses `nice` and a single thread, so it shouldn't crowd the other apps on the box.
+- **Check it works:** once you have about 20 votes, including some downvotes, run `php artisan news:interest-eval <your SSO id>`. It trains on your older 80% of votes and reports an AUC on the newest 20%. 0.5 is chance, so you want it clearly above that before trusting the ranking.
+- **Tuning:** `INTEREST_HOURS` in `FeedController` (24) sets how strongly taste outweighs recency. If liked topics feel too dominant or too weak, that's the constant to change.
+
+Where things live:
+- **Sidecar:** `api/embedder/embed.py`, with setup steps in `api/embedder/README.md`.
+- **Venv and model:** `api/storage/embedder/{venv,model}`. They are about 90 MB of model and the venv, and I added them to `api/.gitignore` so they won't end up in your commits.
+- **Tests:** 22 pass.
+
+If you ever rebuild the box, repeat the README setup.
+
+---
+
+_**User (2026-11-26 16:45:03Z)**_
+
+what's the command for front end rebuild?
+
+---
+
+_**Agent (claude-sonnet-5-5 2026-11-26 16:45:06Z)**_
+
+From the `web/` directory:
+
+```
+cd /var/www/jepflow.io/public/myeverything/web
+chown -R www-data:www-data ..          # only needed if you ran npm/composer as root
+sudo -u www-data npm run build
+systemctl restart myeverything-web
+```
+
+- **When to run it:** after any change under `web/`. The build must finish before the restart, or the site serves the old bundle.
+- **API changes:** these need no rebuild, because Laravel picks up PHP changes immediately.
+- **Environment variable:** if you change `NEXT_PUBLIC_API_URL` in `web/.env.production.local`, rebuild, because it's baked in at build time.
+- **Stale type errors:** `rm -rf .next/dev` before building clears errors left over from a deleted route.
+
+---
+
+_**User (2026-11-26 16:46:57Z)**_
+
+let's put all of that into a rebuild.sh script
+
+---
+
+_**Agent (claude-sonnet-5-5 2026-11-26 16:47:02Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+
+```bash
+cd /var/www/jepflow.io/public/myeverything && cat > rebuild.sh <<'EOF'
+#!/usr/bin/env bash
+# Rebuild and redeploy the Next.js frontend (run as root, from anywhere).
+# API (Laravel) changes need no rebuild; run this after any change under web/
+# or to web/.env.production.local (NEXT_PUBLIC_* is inlined at build time).
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+chown -R www-data:www-data "$ROOT"
+
+cd "$ROOT/web"
+rm -rf .next/dev
+sudo -u www-data npm run build
+
+systemctl restart myeverything-web
+sleep 3
+curl -fsS -o /dev/null -w "myeverything.jepflow.io/ -> HTTP %{http_code}\n" https://myeverything.jepflow.io/
+EOF
+chmod +x rebuild.sh && bash -n rebuild.sh && echo syntax-ok
+```
+
+```text
+syntax-ok
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5-5 2026-11-26 16:47:06Z)**_
+
+I added `rebuild.sh` at `/var/www/jepflow.io/public/myeverything/rebuild.sh` and made it executable. I haven't run it, only checked its syntax, so it hasn't been tried end to end.
+
+Run it from anywhere as root:
+
+```
+/var/www/jepflow.io/public/myeverything/rebuild.sh
+```
+
+The script runs these steps in order:
+1. `chown -R www-data:www-data` on the whole project.
+2. Clears `web/.next/dev`, which removes the stale type errors a deleted route leaves behind.
+3. `sudo -u www-data npm run build`.
+4. `systemctl restart myeverything-web`.
+5. After 3 seconds, requests `https://myeverything.jepflow.io/` and prints the HTTP status.
+
+It stops at the first failure, so a failed build never restarts the service onto a broken bundle.

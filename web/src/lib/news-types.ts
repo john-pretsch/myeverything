@@ -37,4 +37,5 @@ export type NewsArticle = {
   published_at: string | null;
   source: { id: number; name: string; topics: Topic[] };
   tags: Tag[];
+  viewer_vote: 1 | -1 | null;
 };

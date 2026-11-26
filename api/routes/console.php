@@ -9,3 +9,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('news:fetch')->everyFifteenMinutes()->withoutOverlapping();
+Schedule::command('news:embed')->everyFifteenMinutes()->withoutOverlapping();

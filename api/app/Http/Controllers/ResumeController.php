@@ -161,7 +161,7 @@ class ResumeController extends Controller
      * Unauthenticated, embeddable copy of the configured user's primary HTML
      * resume, for display on an external site (iframe, or fetch via CORS).
      */
-    public function publicResume(Request $request, ResumeImageRewriter $images, ResumePdfGenerator $pdfs)
+    public function publicResume(Request $request, ResumeImageRewriter $images)
     {
         $userId = config('resume.public_user_id');
 
@@ -180,17 +180,14 @@ class ResumeController extends Controller
 
         $origins = config('resume.embed_origins');
         $headers = $this->htmlHeaders($origins ?: ["'none'"]) + ['Cache-Control' => 'public, max-age=300'];
-        $headers['Content-Security-Policy'] = str_replace('sandbox;', 'sandbox allow-downloads;', $headers['Content-Security-Policy']);
 
         if (in_array($request->headers->get('Origin'), $origins, true)) {
             $headers['Access-Control-Allow-Origin'] = $request->headers->get('Origin');
             $headers['Vary'] = 'Origin';
         }
 
-        $html = $images->rewrite(Storage::disk('local')->get($path), $resume->user_id);
-
         return response(
-            $pdfs->withDownloadLink($html, '/resume.pdf'),
+            $images->rewrite(Storage::disk('local')->get($path), $resume->user_id),
             200,
             ['Content-Type' => 'text/html'] + $headers,
         );

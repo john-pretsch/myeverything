@@ -7,6 +7,7 @@ use App\Http\Controllers\BrainiacController;
 use App\Http\Controllers\GigLeadController;
 use App\Http\Controllers\InterviewController;
 use App\Http\Controllers\Market\MarketController;
+use App\Http\Controllers\News\ArticleVoteController;
 use App\Http\Controllers\News\FeedController;
 use App\Http\Controllers\News\SourceController;
 use App\Http\Controllers\News\TagController;
@@ -34,6 +35,9 @@ Route::prefix('news')->group(function () {
         Route::post('/sources/{source}/refresh', [SourceController::class, 'refresh'])->middleware('throttle:20,1');
         Route::delete('/sources/{source}', [SourceController::class, 'destroy']);
         Route::patch('/sources/reorder', [SourceController::class, 'reorder']);
+
+        Route::put('/articles/{article}/vote', [ArticleVoteController::class, 'store']);
+        Route::delete('/articles/{article}/vote', [ArticleVoteController::class, 'destroy']);
 
         Route::post('/tags', [TagController::class, 'store']);
         Route::delete('/tags/{tag}', [TagController::class, 'destroy']);

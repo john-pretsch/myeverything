@@ -13,12 +13,14 @@ export async function getFeed(
   sourceId: number | null = null,
   tagId: number | null = null,
   pinnedIds: number[] = [],
+  sort: "for_you" | "latest" = "for_you",
 ): Promise<NewsArticle[]> {
   const params = new URLSearchParams({ limit: String(limit) });
   if (q.trim() !== "") params.set("q", q.trim());
   if (topicId !== null) params.set("topic", String(topicId));
   if (sourceId !== null) params.set("source", String(sourceId));
   if (tagId !== null) params.set("tag", String(tagId));
+  if (sort === "latest") params.set("sort", "latest");
   pinnedIds.forEach((id) => params.append("pinned[]", String(id)));
   const res = await apiFetch<{ data: NewsArticle[] }>(
     `/api/news/feed?${params.toString()}`,
@@ -141,6 +143,22 @@ export function voteTag(
 
 export function clearTagVote(tagId: number): Promise<void> {
   return apiFetch<void>(`/api/news/tags/${tagId}/vote`, {
+    method: "DELETE",
+  });
+}
+
+export async function voteArticle(
+  articleId: number,
+  direction: 1 | -1,
+): Promise<void> {
+  await apiFetch<unknown>(`/api/news/articles/${articleId}/vote`, {
+    method: "PUT",
+    body: { direction },
+  });
+}
+
+export function clearArticleVote(articleId: number): Promise<void> {
+  return apiFetch<void>(`/api/news/articles/${articleId}/vote`, {
     method: "DELETE",
   });
 }

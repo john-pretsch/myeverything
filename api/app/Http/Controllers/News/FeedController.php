@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\NewsArticleResource;
 use App\Models\NewsArticle;
 use App\Models\NewsSource;
+use App\Services\Interest\InterestProfileService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -15,10 +16,13 @@ class FeedController extends Controller
     /** Each point of net tag-vote affinity shifts an article's effective recency by this many hours. */
     private const AFFINITY_HOURS = 6;
 
+    /** Hours of effective recency a full point of interest score is worth. */
+    private const INTEREST_HOURS = 24;
+
     /** Caps how many search terms are ANDed together, to bound query size. */
     private const MAX_SEARCH_TERMS = 8;
 
-    public function index(Request $request)
+    public function index(Request $request, InterestProfileService $interest)
     {
         $user = $request->user();
         $limit = min((int) $request->integer('limit', 50), 100);
@@ -81,13 +85,19 @@ class FeedController extends Controller
             ->get()
             ->groupBy('news_article_id');
 
+        $interestScores = $user && $request->input('sort') !== 'latest'
+            ? $interest->scores($user->id, $articles->pluck('id'))
+            : [];
+
         $articles = $articles
-            ->sortByDesc(function (NewsArticle $article) use ($tagVotes, $tagsByArticle) {
+            ->sortByDesc(function (NewsArticle $article) use ($tagVotes, $tagsByArticle, $interestScores) {
                 $published = $article->published_at?->timestamp ?? 0;
                 $tagIds = ($tagsByArticle->get($article->id) ?? collect())->pluck('tag_id');
                 $boost = (int) $tagIds->sum(fn ($tagId) => $tagVotes->get($tagId) ?? 0);
 
-                return $published + $boost * self::AFFINITY_HOURS * 3600;
+                $taste = $interestScores[$article->id] ?? 0.0;
+
+                return $published + $boost * self::AFFINITY_HOURS * 3600 + $taste * self::INTEREST_HOURS * 3600;
             })
             ->values();
 
@@ -109,7 +119,15 @@ class FeedController extends Controller
 
         $articles = $articles->take($limit);
 
-        $articles->each(function (NewsArticle $article) use ($tagVotes, $tagsByArticle) {
+        $articleVotes = $user
+            ? DB::table('news_article_votes')
+                ->where('user_id', $user->id)
+                ->whereIn('news_article_id', $articles->pluck('id'))
+                ->pluck('direction', 'news_article_id')
+            : collect();
+
+        $articles->each(function (NewsArticle $article) use ($tagVotes, $tagsByArticle, $articleVotes) {
+            $article->viewer_vote = $articleVotes->has($article->id) ? (int) $articleVotes->get($article->id) : null;
             $article->article_tags = ($tagsByArticle->get($article->id) ?? collect())
                 ->map(fn ($row) => [
                     'id' => $row->tag_id,

@@ -22,6 +22,7 @@ class NewsArticleResource extends JsonResource
                 'topics' => TopicResource::collection($this->source->topics),
             ],
             'tags' => $this->article_tags ?? [],
+            'viewer_vote' => $this->viewer_vote ?? null,
         ];
     }
 }
