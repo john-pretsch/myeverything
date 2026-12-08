@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import {
   addCustomSource,
@@ -38,7 +39,7 @@ import { SourceManager } from "./source-manager";
 import { TagManager } from "./tag-manager";
 
 export function NewsFeed() {
-  const { status } = useAuth();
+  const { status, refresh: refreshAuth } = useAuth();
   const [sources, setSources] = useState<NewsSource[]>([]);
   const [articles, setArticles] = useState<NewsArticle[]>([]);
   const [tags, setTags] = useState<Tag[]>([]);
@@ -189,13 +190,18 @@ export function NewsFeed() {
       } else {
         await voteArticle(articleId, next);
       }
-    } catch {
+    } catch (e) {
       setArticles((list) =>
         list.map((a) =>
           a.id === articleId ? { ...a, viewer_vote: previous } : a,
         ),
       );
-      setError("Couldn't save your vote.");
+      if (e instanceof ApiError && e.status === 401) {
+        setError("Your session expired. Please sign in again to vote.");
+        await refreshAuth();
+      } else {
+        setError("Couldn't save your vote.");
+      }
     }
   }
 

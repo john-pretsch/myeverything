@@ -31,7 +31,7 @@ class EmbedNewsCommand extends Command
             $vectors = $embedder->embedArticles($batch);
 
             foreach ($vectors as $articleId => $vector) {
-                DB::table('news_article_embeddings')->insert([
+                DB::table('news_article_embeddings')->insertOrIgnore([
                     'news_article_id' => $articleId,
                     'model' => Embedding::MODEL,
                     'vector' => VectorMath::pack($vector),
