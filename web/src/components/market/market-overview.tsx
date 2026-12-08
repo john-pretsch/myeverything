@@ -20,7 +20,10 @@ import {
   type Movers,
   type StockMover,
 } from "@/lib/market-types";
-import { StockModal } from "./stock-modal";
+import { type ChartSubject, StockModal } from "./stock-modal";
+
+const ROW_BUTTON =
+  "flex w-full items-center justify-between gap-3 rounded px-1 py-0.5 text-left hover:bg-black/5 dark:hover:bg-white/10";
 
 function formatPrice(value: number | null, decimals?: number): string {
   if (value === null) return "—";
@@ -56,10 +59,12 @@ function CurrenciesSection({
   base,
   rates,
   error,
+  onSelect,
 }: {
   base: string;
   rates: CurrencyRate[];
   error: string | null;
+  onSelect: (subject: ChartSubject) => void;
 }) {
   return (
     <div className="rounded border border-black/10 p-4 dark:border-white/10">
@@ -69,11 +74,24 @@ function CurrenciesSection({
       ) : (
         <ul className="flex flex-col gap-1 text-sm">
           {rates.map((rate) => (
-            <li key={rate.code} className="flex items-center justify-between">
-              <span className="text-zinc-500">{rate.name}</span>
-              <span>
-                {formatPrice(rate.rate)} {rate.code}
-              </span>
+            <li key={rate.code}>
+              <button
+                type="button"
+                onClick={() =>
+                  onSelect({
+                    symbol: `${base}${rate.code}=X`,
+                    name: `${base}/${rate.code}`,
+                    subtitle: `${rate.name} per 1 ${base}`,
+                    hasProfile: false,
+                  })
+                }
+                className={ROW_BUTTON}
+              >
+                <span className="text-zinc-500">{rate.name}</span>
+                <span>
+                  {formatPrice(rate.rate)} {rate.code}
+                </span>
+              </button>
             </li>
           ))}
         </ul>
@@ -85,9 +103,11 @@ function CurrenciesSection({
 function CryptoSection({
   items,
   error,
+  onSelect,
 }: {
   items: CryptoPrice[];
   error: string | null;
+  onSelect: (subject: ChartSubject) => void;
 }) {
   return (
     <div className="rounded border border-black/10 p-4 dark:border-white/10">
@@ -97,17 +117,27 @@ function CryptoSection({
       ) : (
         <ul className="flex flex-col gap-1 text-sm">
           {items.map((coin) => (
-            <li
-              key={coin.symbol}
-              className="flex items-center justify-between gap-3"
-            >
-              <span className="text-zinc-500">
-                {coin.name} <span className="text-xs">({coin.symbol})</span>
-              </span>
-              <span className="flex items-center gap-2">
-                <span>${formatPrice(coin.price_usd)}</span>
-                <ChangeBadge pct={coin.change_24h_pct} />
-              </span>
+            <li key={coin.symbol}>
+              <button
+                type="button"
+                onClick={() =>
+                  onSelect({
+                    symbol: `${coin.symbol}-USD`,
+                    name: coin.name,
+                    subtitle: `${coin.symbol} · USD`,
+                    hasProfile: false,
+                  })
+                }
+                className={ROW_BUTTON}
+              >
+                <span className="text-zinc-500">
+                  {coin.name} <span className="text-xs">({coin.symbol})</span>
+                </span>
+                <span className="flex items-center gap-2">
+                  <span>${formatPrice(coin.price_usd)}</span>
+                  <ChangeBadge pct={coin.change_24h_pct} />
+                </span>
+              </button>
             </li>
           ))}
         </ul>
@@ -119,9 +149,11 @@ function CryptoSection({
 function IndicesSection({
   items,
   error,
+  onSelect,
 }: {
   items: MarketIndex[];
   error: string | null;
+  onSelect: (subject: ChartSubject) => void;
 }) {
   return (
     <div className="rounded border border-black/10 p-4 dark:border-white/10">
@@ -131,20 +163,31 @@ function IndicesSection({
       ) : (
         <ul className="flex flex-col gap-1 text-sm">
           {items.map((index) => (
-            <li
-              key={index.symbol}
-              className="flex items-center justify-between gap-3"
-            >
-              <span className="text-zinc-500">
-                {index.name} <span className="text-xs">({index.exchange})</span>
-              </span>
-              <span className="flex items-center gap-2">
-                <span>
-                  {formatPrice(index.price)}
-                  {index.currency ? ` ${index.currency}` : ""}
+            <li key={index.symbol}>
+              <button
+                type="button"
+                onClick={() =>
+                  onSelect({
+                    symbol: index.symbol,
+                    name: index.name,
+                    subtitle: `${index.symbol} · ${index.exchange}`,
+                    hasProfile: false,
+                  })
+                }
+                className={ROW_BUTTON}
+              >
+                <span className="text-zinc-500">
+                  {index.name}{" "}
+                  <span className="text-xs">({index.exchange})</span>
                 </span>
-                <ChangeBadge pct={index.change_pct} />
-              </span>
+                <span className="flex items-center gap-2">
+                  <span>
+                    {formatPrice(index.price)}
+                    {index.currency ? ` ${index.currency}` : ""}
+                  </span>
+                  <ChangeBadge pct={index.change_pct} />
+                </span>
+              </button>
             </li>
           ))}
         </ul>
@@ -160,7 +203,7 @@ function MoverList({
 }: {
   title: string;
   items: StockMover[];
-  onSelect: (stock: StockMover) => void;
+  onSelect: (subject: ChartSubject) => void;
 }) {
   return (
     <div>
@@ -170,8 +213,17 @@ function MoverList({
           <li key={stock.symbol}>
             <button
               type="button"
-              onClick={() => onSelect(stock)}
-              className="flex w-full items-center justify-between gap-3 rounded px-1 py-0.5 text-left hover:bg-black/5 dark:hover:bg-white/10"
+              onClick={() =>
+                onSelect({
+                  symbol: stock.symbol,
+                  name: stock.name,
+                  subtitle: stock.exchange
+                    ? `${stock.symbol} · ${stock.exchange}`
+                    : stock.symbol,
+                  hasProfile: true,
+                })
+              }
+              className={ROW_BUTTON}
             >
               <span className="text-zinc-500">
                 {stock.name} <span className="text-xs">({stock.symbol})</span>
@@ -213,7 +265,7 @@ function MoversSection({
   loading: boolean;
   onCountChange: (count: MoverCount) => void;
   onRegionChange: (region: MoverRegion) => void;
-  onSelect: (stock: StockMover) => void;
+  onSelect: (subject: ChartSubject) => void;
 }) {
   return (
     <div className="rounded border border-black/10 p-4 dark:border-white/10">
@@ -294,7 +346,7 @@ export function MarketOverview() {
     region: MoverRegion;
     movers: Movers;
   } | null>(null);
-  const [selectedStock, setSelectedStock] = useState<StockMover | null>(null);
+  const [selectedStock, setSelectedStock] = useState<ChartSubject | null>(null);
   const [requestId, setRequestId] = useState(0);
   const [resolvedId, setResolvedId] = useState(-1);
   const loading = requestId !== resolvedId;
@@ -428,14 +480,17 @@ export function MarketOverview() {
               base={data.currencies.base}
               rates={data.currencies.rates}
               error={data.currencies.error}
+              onSelect={setSelectedStock}
             />
             <CryptoSection
               items={data.crypto.items}
               error={data.crypto.error}
+              onSelect={setSelectedStock}
             />
             <IndicesSection
               items={data.indices.items}
               error={data.indices.error}
+              onSelect={setSelectedStock}
             />
           </div>
           <MoversSection

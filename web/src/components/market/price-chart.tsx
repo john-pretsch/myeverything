@@ -28,9 +28,10 @@ function formatDate(t: number, range: StockChart["range"]): string {
 }
 
 function formatValue(value: number): string {
+  const places = Math.abs(value) < 10 ? 4 : 2;
   return value.toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
+    minimumFractionDigits: places,
+    maximumFractionDigits: places,
   });
 }
 

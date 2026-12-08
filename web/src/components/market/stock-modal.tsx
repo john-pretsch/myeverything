@@ -6,25 +6,34 @@ import {
   CHART_RANGES,
   type ChartRange,
   type StockChart,
-  type StockMover,
   type StockProfile,
 } from "@/lib/market-types";
 import { PriceChart } from "./price-chart";
+
+/** Anything with a Yahoo chart symbol: a stock, index, FX pair or coin. */
+export type ChartSubject = {
+  symbol: string;
+  name: string;
+  subtitle: string;
+  /** Only stocks have a company profile worth fetching. */
+  hasProfile: boolean;
+};
 
 export function StockModal({
   stock,
   onClose,
 }: {
-  stock: StockMover;
+  stock: ChartSubject;
   onClose: () => void;
 }) {
   const [range, setRange] = useState<ChartRange>("1y");
   const [profile, setProfile] = useState<StockProfile | null>(null);
-  const [profileLoading, setProfileLoading] = useState(true);
+  const [profileLoading, setProfileLoading] = useState(stock.hasProfile);
   const [chart, setChart] = useState<StockChart | null>(null);
   const [chartError, setChartError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!stock.hasProfile) return;
     let ignore = false;
     getStockProfile(stock.symbol)
       .then((data) => {
@@ -37,7 +46,7 @@ export function StockModal({
     return () => {
       ignore = true;
     };
-  }, [stock.symbol]);
+  }, [stock.symbol, stock.hasProfile]);
 
   useEffect(() => {
     let ignore = false;
@@ -83,8 +92,7 @@ export function StockModal({
           <div>
             <h2 className="text-lg font-semibold">{stock.name}</h2>
             <p className="text-xs text-zinc-500">
-              {stock.symbol}
-              {stock.exchange ? ` · ${stock.exchange}` : ""}
+              {stock.subtitle}
               {profile?.sector ? ` · ${profile.sector}` : ""}
               {profile?.industry ? ` · ${profile.industry}` : ""}
             </p>
@@ -99,7 +107,7 @@ export function StockModal({
           </button>
         </div>
 
-        {profileLoading ? (
+        {!stock.hasProfile ? null : profileLoading ? (
           <p className="mb-4 text-sm text-zinc-500">Loading...</p>
         ) : profile?.description ? (
           <p className="mb-4 text-sm text-zinc-600 dark:text-zinc-300">

@@ -64,10 +64,14 @@ class MarketController extends Controller
         return response()->json(['data' => $chart]);
     }
 
-    /** Symbols are interpolated into upstream URLs, so only ticker-shaped input is allowed. */
+    /**
+     * Symbols are interpolated into upstream URLs, so only ticker-shaped input
+     * is allowed: stocks, plus Yahoo's index (^GSPTSE), FX (USDCAD=X) and
+     * crypto (BTC-USD) forms.
+     */
     private function validateSymbol(string $symbol): void
     {
-        abort_unless(preg_match('/^[A-Za-z0-9.\-]{1,12}$/', $symbol) === 1, 404);
+        abort_unless(preg_match('/^\^?[A-Za-z0-9.\-]{1,12}(=X)?$/', $symbol) === 1, 404);
     }
 
     public function preferences(Request $request): JsonResponse
